@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On the Green Mockup</title>
+<meta name="description" content="On the Green: Endless Golf, the golf roguelike. Your bag is the deck. Every swing rolls a die.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* VOICE occasion: a bright, cheeky game poster that still reads like a real storefront
+   IDEA the clubhouse: club cards, a d6 and a scorecard are the site's UI pieces
+   PICTURE the game's own sunset green full-bleed in the hero; card and die art goes on the right once supplied
+   COLOUR fairway green ground, cream card stock, the game's own teal and leaf-green buttons, sand gold highlights; night = deep rough green
+   TYPE the real logo art, Fredoka for headings, DM Sans for text
+   LAYOUT laptop: title block left over the art, cards bottom right; phone: title, cards, CTAs, then a sticky buy bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6E3,#0C2116);--ink:light-dark(#163222,#F5EEDC);--body:light-dark(#3A4A3F,#C7D6CA);--muted:light-dark(#6B7566,#8FA796);
+--card:light-dark(#FFFDF6,#163524);--line:light-dark(#E8DCC0,#28503A);
+--green:#3E9E4A;--rough:#174D2C;--deep:#0E3420;--blue:#00AFC4;--blue2:#008797;--leaf:#76AE52;--leaf2:#5A853E;--accent:light-dark(#00788A,#4FD3E2);--sand:#F4C95D;--sky:#7EC8F0;--cream:#FFF6E3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Fredoka,'Trebuchet MS',sans-serif;color:var(--ink);margin:0;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h3{font-size:24px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(56px,7vw,96px)}
+.lede{font-size:19px;max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font:700 18px/1 Fredoka,sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap;transition:transform .12s;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible,.player:focus-visible,a:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+.buy{background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--blue2)}
+.buy:hover{background:#17BDD1}
+.ghost{background:var(--leaf);color:#fff;box-shadow:0 5px 0 var(--leaf2);border-radius:999px}
+.ghost:hover{background:#82BB5E}
+.steam{width:22px;height:22px;flex:none}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 94%,transparent);backdrop-filter:blur(8px)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.mark{display:block;flex:none}
+.mark img{height:40px;width:auto}
+.links{display:flex;gap:22px;margin-left:auto}
+.links a{color:#D9E8DC;text-decoration:none;font-weight:500;font-size:16px}
+.links a:hover{color:#fff}
+.nav .btn{min-height:42px;padding:0 16px;font-size:16px;box-shadow:0 3px 0 var(--blue2)}
+@media(max-width:860px){.links{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:#F2B544 url(img/hero.jpg) 62% 70%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,52,32,.72) 0%,rgba(14,52,32,.45) 42%,rgba(14,52,32,0) 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,640px);gap:32px;align-items:end;min-height:min(86svh,760px);padding-block:72px 64px}
+.logo{margin:0;max-width:640px}
+.logo img{width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.tag{font:600 clamp(22px,2.4vw,30px)/1.2 Fredoka,sans-serif;color:#FFF3C9;margin-top:22px}
+.hook{color:#F0F5EC;font-size:19px;max-width:44ch;margin-top:8px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;color:#fff;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(14,52,32,.78);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.pill b{color:var(--sand)}
+.platforms{font-size:14px;color:#E3EEE5}
+
+@media(max-width:900px){.hero .wrap{min-height:0;padding-block:56px 48px}.hero::before{background:linear-gradient(180deg,rgba(14,52,32,.7),rgba(14,52,32,.35) 60%,rgba(14,52,32,.6))}}
+
+/* trailer */
+.trailer{background:var(--deep)}
+.trailer .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:center}
+.trailer h2{color:#fff}
+.trailer p{color:#C9DCCB}
+.player{position:relative;display:block;width:100%;padding:0;border:0;cursor:pointer;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000 url(img/keyart.jpg) center/cover;box-shadow:0 0 0 4px #FFF6E3,0 18px 40px rgba(0,0,0,.4)}
+.player::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
+.play{position:absolute;z-index:1;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--blue);box-shadow:0 5px 0 var(--blue2);display:grid;place-items:center;transition:transform .15s}
+.player:hover .play{transform:scale(1.07)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
+.player.on::after,.player.on .play{display:none}
+.yt{color:#9FD9E3;font-weight:600}
+@media(max-width:860px){.trailer .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* how it plays */
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:center}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.steps .n{width:48px;height:48px;border-radius:12px;background:var(--green);color:#fff;font:700 24px/48px Fredoka,sans-serif;text-align:center}
+.steps b{display:block;color:var(--ink);font-size:18px}
+.how figure{margin:0}
+.how figure img{width:100%;aspect-ratio:780/438;object-fit:cover;border-radius:20px;background:var(--rough);box-shadow:0 8px 0 var(--rough)}
+.how figcaption{font-size:15px;color:var(--muted);margin-top:14px}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr)}}
+
+/* scorecard */
+.score{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.score div{padding:20px 18px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.score div:first-child{border-left:0}
+.score b{font:700 clamp(32px,3.6vw,46px)/1 Fredoka,sans-serif;color:var(--green);font-variant-numeric:tabular-nums}
+.score span{font-size:15px;color:var(--body);line-height:1.3}
+@media(max-width:860px){.score{grid-template-columns:repeat(3,minmax(0,1fr))}.score div:nth-child(4){border-left:0}.score div:nth-child(n+4){border-top:2px solid var(--line)}}
+@media(max-width:480px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}.score div{border-left:0;border-top:2px solid var(--line)}.score div:nth-child(even){border-left:2px solid var(--line)}.score div:nth-child(-n+2){border-top:0}}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:40px}
+.feat{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.feat .media{aspect-ratio:780/438;background:var(--rough)}
+.feat .media img{width:100%;height:100%;object-fit:cover}
+.feat .txt{padding:22px 24px 26px;display:grid;gap:8px}
+.feat .quip{font:500 17px/1.3 Fredoka,sans-serif;color:var(--accent)}
+@media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}}
+
+/* modes */
+.modes{background:var(--green);color:#fff}
+.modes h2,.modes h3{color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:36px}
+.mode{background:var(--rough);border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.mode img{width:100%;height:100%;object-fit:cover;min-height:260px}
+.mode .txt{padding:24px;display:grid;gap:10px;align-content:start}
+.mode p,.mode li{color:#D6E8D9;font-size:16px}
+.mode ul{margin:0;padding-left:18px;display:grid;gap:4px}
+@media(max-width:1000px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.mode{grid-template-columns:minmax(0,1fr)}.mode img{min-height:0;aspect-ratio:1}}
+
+/* trailer: load the YouTube player in place only when clicked */
+const player = document.getElementById('player');
+player.addEventListener('click', ()=>{
+  if (player.classList.contains('on')) return;
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/iognkNpkMkE?autoplay=1&rel=0';
+  f.title = 'On the Green: Endless Golf trailer';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  player.classList.add('on'); player.append(f);
+});
+
+/* gallery */
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:32px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78%,560px);scroll-snap-align:start;margin:0}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
+.gal figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+.galhead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+
+/* clubhouse */
+.club-h{background:var(--deep);color:#C9DCCB}
+.club-h h2{color:#fff}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
+.cbox{background:#164A2D;border-radius:20px;padding:26px;display:grid;gap:12px;align-content:start}
+.cbox h3{color:#fff}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=email]{flex:1 1 220px;min-height:52px;border-radius:12px;border:2px solid #3C7552;background:#0E3420;color:#fff;font:16px 'DM Sans',sans-serif;padding:0 14px}
+input::placeholder{color:#8FAE95}
+.note{font-size:14px;color:#8FAE95}
+@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.about img{border-radius:22px;aspect-ratio:16/10;object-fit:cover;width:100%}
+.more{display:inline-flex;margin-top:18px;font-weight:700;color:var(--accent);text-decoration:none;font-size:18px}
+.more:hover{text-decoration:underline}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+
+/* final + footer */
+.final{background:#F2B544 url(img/biome-scotland.jpg) center 30%/cover;position:relative;text-align:center}
+.final::before{content:"";position:absolute;inset:0;background:rgba(14,52,32,.55)}
+.final .wrap{position:relative;display:grid;justify-items:center;gap:18px}
+.final h2{color:#fff;font-size:clamp(36px,5.4vw,64px)}
+.final p{color:#F0F5EC}
+footer{background:#0A2717;color:#A9C6AF;padding-block:48px 110px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+footer h4{font:600 17px Fredoka,sans-serif;color:#fff;margin:0 0 10px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+footer a{color:#D9E8DC;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:760px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap>div:first-child{grid-column:1/-1}}
+
+/* mobile buy bar + mockup switcher */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:10px;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--deep) 96%,transparent)}
+.bar .btn{flex:1;min-height:48px;font-size:16px;padding:0 12px}
+@media(max-width:760px){.bar{display:flex}}
+.mock{position:fixed;right:16px;bottom:16px;z-index:40;background:#FFFDF6;color:#163222;border:2px solid #163222;border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:13px;box-shadow:0 6px 0 rgba(22,50,34,.3);max-width:calc(100% - 32px)}
+.mock summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
+.mock b{font-size:13px}
+.mock select{font:15px 'DM Sans',sans-serif;min-height:40px;border-radius:8px;border:1.5px solid #163222;background:#fff;color:#163222;padding:0 8px}
+@media(max-width:760px){.mock{bottom:84px;right:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.play{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="img/logo.png" alt="On the Green: Endless Golf home" width="1280" height="389"></a>
+    <div class="links"><a href="#how">How it plays</a><a href="#features">Features</a><a href="#modes">Modes</a><a href="#media">Media</a><a href="#making-of">Making of</a><a href="#press">Press</a></div>
+    <a class="btn buy" data-cta="primary" href="https://store.steampowered.com/app/4750590/?utm_source=website&utm_medium=nav">Wishlist</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1 class="logo"><img src="img/logo.png" alt="On the Green: Endless Golf" width="1280" height="389"></h1>
+      <p class="tag">The golf roguelike.</p>
+      <p class="hook">Your bag is the deck. Every swing rolls a die. Stack your clubs, work the course, and bury your rivals in the sand.</p>
+      <div class="ctas">
+        <a class="btn buy" data-cta="primary" href="https://store.steampowered.com/app/4750590/?utm_source=website&utm_medium=hero">
+          <svg class="steam" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15.5" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="15.5" r="2.2" fill="currentColor"/><path d="M8.5 15.5 13 11" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Wishlist on Steam</span></a>
+        <a class="btn ghost" data-cta="secondary" href="https://store.steampowered.com/app/5322380/?utm_source=website&utm_medium=hero">Play the free demo</a>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</header>
+
+<section class="trailer band" id="media">
+  <div class="wrap">
+    <button class="player" id="player" type="button" aria-label="Play the trailer">
+      <span class="play"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>
+    </button>
+    <div style="display:grid;gap:14px">
+      <h2>Tee it up</h2>
+      <p>Pick a club, roll the die, play it where it lies. Rivals swing between your shots while two commentators call every bunker, birdie and blunder.</p>
+      <p><a class="yt" href="https://youtu.be/iognkNpkMkE" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
+      <p class="note" style="color:#8FAE95">Plays right here on the live site. This mockup viewer blocks YouTube, so use the link above to watch it here.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap how">
+    <div>
+      <h2>Pick a club. Roll the die. Play it where it lies.</h2>
+      <p class="lede" style="margin-top:16px">Every club card shows how far the ball goes from each kind of ground. No club is simply better, so the real game is knowing which card to play now and which to save.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Draw your hand</b>Your hand comes from your bag. Build that bag in the Pro Shop between matches.</div></li>
+        <li><span class="n">2</span><div><b>Roll the die</b>The face sets how far your club sends the ball from your current lie.</div></li>
+        <li><span class="n">3</span><div><b>Play it where it lies</b>Bunkers, rough, water and launchers decide what your next card can do.</div></li>
+      </ol>
+    </div>
+    <figure><img src="img/gif-coastal.gif" alt="A coastal hole mid-round: a hand of club cards, the die and the ball travelling down the fairway" loading="lazy"><figcaption>A coastal par 6, mid-round.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="score" aria-label="Game at a glance">
+      <div><b>311</b><span>hand-built holes</span></div>
+      <div><b>12</b><span>story campaigns</span></div>
+      <div><b>10</b><span>biomes, from links to cherry blossom</span></div>
+      <div><b>50+</b><span>club cards in 6 tiers</span></div>
+      <div><b>12</b><span>run types plus Endless Tour</span></div>
+      <div><b>15</b><span>languages, fully voiced</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap">
+    <h2>Golf, but make it a deckbuilder</h2>
+    <div class="feats">
+      <article class="feat"><div class="media"><img src="img/gif-proshop.gif" alt="The Pro Shop between matches, offering club cards and special cards" loading="lazy"></div><div class="txt"><h3>Your bag is the deck</h3><p>More than 50 club cards across 6 tiers, plus 10+ single-use specials. Buy, swap and trim your bag in the Pro Shop between matches.</p><p class="quip">Fourteen clubs is a rule. Not here.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/gif-launchers.gif" alt="A ball bouncing along a forest hole off hills and cart paths" loading="lazy"></div><div class="txt"><h3>Every lie is a puzzle</h3><p>Six terrains with their own distance curves. Hills, cart paths and rocks bounce the ball on; bunkers and water punish a lazy card.</p><p class="quip">The cart path is a valid strategy.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/gif-opponents.gif" alt="Rival golfers taking their turns on a desert green" loading="lazy"></div><div class="txt"><h3>Rivals who play by your rules</h3><p>A field of AI golfers takes its shots between yours, and Ed and Sandy call the round, getting chattier as the pressure climbs.</p><p class="quip">“You’re sounding nervous, Edward.”</p></div></article>
+      <article class="feat"><div class="media"><img src="img/biome-japan.jpg" alt="A cherry-blossom course with a castle on the hill" loading="lazy"></div><div class="txt"><h3>311 holes, 10 biomes</h3><p>Parkland, coastal cliffs, desert, tropical beaches, Scottish links and cherry-blossom courses, every hole designed by hand.</p><p class="quip">Mind the castle.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="modes band" id="modes">
+  <div class="wrap">
+    <h2>Two ways to play</h2>
+    <div class="mgrid">
+      <article class="mode"><img src="img/story-02.jpg" alt="A grinning grandmother golfer holds a trophy while two rivals scowl behind her" loading="lazy"><div class="txt"><h3>Story Mode</h3><p>Twelve stories, each with its own golfer, starting bag and field of rivals.</p><ul><li>A tutorial plus 11 campaigns</li><li>Unlock new sections as you win</li><li>Characters with grudges</li></ul></div></article>
+      <article class="mode"><img src="img/story-03.jpg" alt="An international field of young golfers in front of a globe" loading="lazy"><div class="txt"><h3>Run Mode</h3><p>Seeded runs built from hand-made holes. Share a seed, race a friend.</p><ul><li>12 run types and an Endless Tour</li><li>10 golfers, 10 starting bags</li><li>Shops, specials and elimination</li></ul></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="galhead"><h2>Pick your course</h2><div class="arrows"><button type="button" id="prev" aria-label="Previous image">←</button><button type="button" id="next" aria-label="Next image">→</button></div></div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Screenshots"></div>
+  </div>
+</section>
+
+<section class="club-h band" id="community">
+  <div class="wrap">
+    <h2>Join the clubhouse</h2>
+    <div class="cgrid">
+      <div class="cbox"><h3>Discord</h3><p>Share seeds, post your worst lie of the day and tell the developer what to fix next.</p><a class="btn buy" href="#community" style="justify-self:start">Join the Discord</a><p class="note">Server link to come.</p></div>
+      <div class="cbox"><h3>Launch-day email</h3><p>One email when the full game goes live, then the occasional dev log. No spam.</p>
+        <form id="news"><label for="email" class="note" style="flex-basis:100%">Email address</label><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"><button class="btn buy" type="submit">Notify me</button></form>
+        <p class="note" id="newsMsg">Mockup: the form doesn’t send anything yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="making-of">
+  <div class="wrap about">
+    <img src="img/biome-tropical.jpg" alt="A tropical beach course lined with palm trees" loading="lazy">
+    <div>
+      <h2>Made by one designer and a team of AI agents</h2>
+      <p class="lede" style="margin-top:16px">On the Green is a solo project from Jamopolis. Agents helped write the code, the tools and 14 translations; every design call, playtest and final say stayed human.</p>
+      <a class="more" href="#making-of">See how it was built →</a>
+    </div>
+  </div>
+</section>
+
+<section class="final band" id="press">
+  <div class="wrap">
+    <h2>Grab a club</h2>
+    <p id="finalLine">Wishlist it on Steam, and play the free demo today.</p>
+    <div class="ctas" style="justify-content:center;margin-top:6px">
+      <a class="btn buy" data-cta="primary" href="https://store.steampowered.com/app/4750590/?utm_source=website&utm_medium=footer">Wishlist on Steam</a>
+      <a class="btn ghost" data-cta="secondary" href="https://store.steampowered.com/app/5322380/?utm_source=website&utm_medium=footer">Play the free demo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><a class="mark" href="#top"><img src="img/logo.png" alt="On the Green: Endless Golf home" width="1280" height="389"></a><p style="margin-top:10px">Endless Golf. Windows and macOS on Steam. © 2026 Jamopolis.</p></div>
+    <div><h4>Game</h4><ul><li><a href="https://store.steampowered.com/app/4750590/">Steam page</a></li><li><a href="#making-of">Making of</a></li><li><a href="#press">Press kit</a></li><li><a href="#how">FAQ</a></li></ul></div>
+    <div><h4>Follow</h4><ul><li><a href="https://www.youtube.com/@jamopolisgames">YouTube</a></li><li><a href="https://www.tiktok.com/@onthegreengame">TikTok</a></li><li><a href="https://www.instagram.com/jamopolisgames/">Instagram</a></li><li><a href="#community">Discord</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="https://onthegreengame.com/privacy-policy">Privacy policy</a></li><li><a href="#press">Contact</a></li></ul></div>
+  </div>
+</footer>
+
+<div class="bar" aria-label="Quick links">
+  <a class="btn buy" data-cta="primary" href="https://store.steampowered.com/app/4750590/?utm_source=website&utm_medium=bar">Wishlist</a>
+  <a class="btn ghost" data-cta="secondary" href="https://store.steampowered.com/app/5322380/?utm_source=website&utm_medium=bar">Free demo</a>
+</div>
+
+<details class="mock" open>
+  <summary><b>Mockup controls</b></summary>
+  <label for="state">Launch state</label>
+  <select id="state">
+    <option value="pre">Before Steam approval</option>
+    <option value="dated">Date confirmed, countdown</option>
+    <option value="live">Out now</option>
+  </select>
+</details>
+
+<script>
+{
+const CONFIG = {
+  launchUTC: '2026-12-11T18:00:00Z', // 10:00 am Pacific
+  demo: 'https://store.steampowered.com/app/5322380/',
+  game: 'https://store.steampowered.com/app/4750590/'
+};
+const launch = new Date(CONFIG.launchUTC);
+const when = launch.toLocaleString(undefined, {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+
+/* Every button goes to Steam. Labels per launch state: [primary, secondary], nav, sticky bar */
+const STATES = {
+  pre:   {p:['Wishlist on Steam', CONFIG.game], s:['Play the free demo', CONFIG.demo], nav:'Wishlist', bar:['Wishlist','Free demo'],
+          status:()=>`<span class="pill">Full game <b>December 2026</b></span><span class="pill">Free demo out now</span>`, final:'Wishlist it on Steam, and play the free demo today.'},
+  dated: {p:['Wishlist on Steam', CONFIG.game], s:['Play the free demo', CONFIG.demo], nav:'Wishlist', bar:['Wishlist','Free demo'],
+          status:()=>`<span class="pill">Launches <b>${when}</b></span><span class="pill" id="cd"></span>`, final:'Wishlist now and Steam will tell you the moment it launches.'},
+  live:  {p:['Get it on Steam', CONFIG.game], s:['Try the free demo', CONFIG.demo], nav:'Get it on Steam', bar:['Get it on Steam','Free demo'],
+          status:()=>`<span class="pill">Out now on <b>Steam</b></span>`, final:'Out now on Steam.'}
+};
+const statusEl = document.getElementById('status');
+let cdTimer = null;
+function tick(){
+  const el = document.getElementById('cd'); if(!el) return;
+  let ms = launch - Date.now();
+  if(ms <= 0){ el.textContent = 'Launching now'; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60;
+  el.innerHTML = `<b>${d}d ${h}h ${m}m</b> to go`;
+}
+function setState(k){
+  const st = STATES[k];
+  document.querySelectorAll('[data-cta]').forEach(a=>{
+    const inBar = a.closest('.bar'); const which = a.dataset.cta === 'primary' ? 0 : 1;
+    const [label, url] = which === 0 ? st.p : st.s;
+    const span = a.querySelector('span');
+    const text = inBar ? st.bar[which] : a.closest('.nav') ? st.nav : label;
+    (span || a).textContent = text;
+    const u = new URL(url); u.searchParams.set('utm_source','website'); u.searchParams.set('utm_medium', a.closest('.nav')?'nav':a.closest('.bar')?'bar':a.closest('.final')?'footer':'hero');
+    a.href = u.toString();
+  });
+  statusEl.innerHTML = st.status() + '<span class="platforms">Windows · macOS · Steam</span>';
+  document.getElementById('finalLine').textContent = st.final;
+  clearInterval(cdTimer); if(k==='dated'){ tick(); cdTimer = setInterval(tick, 30000); }
+}
+const sel = document.getElementById('state');
+sel.addEventListener('change', ()=>setState(sel.value));
+setState('pre');
+if (matchMedia('(max-width:760px)').matches) document.querySelector('.mock').open = false;
+
+/* gallery */
+const SHOTS = [
+  ['biome-japan.jpg','Cherry-blossom course with a castle on the hill'],
+  ['biome-scotland.jpg','Scottish links beside a ruined castle'],
+  ['biome-tropical.jpg','Tropical beach course lined with palms'],
+  ['run-05.jpg','Run Mode: Tournament Field'],
+  ['run-04.jpg','Run Mode: Mountain Lodge'],
+  ['run-03.jpg','Run Mode: Country Club']
+];
+const gal = document.getElementById('gal');
+gal.innerHTML = SHOTS.map(([f,c])=>`<figure><img src="img/${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+const step = d => { const w = gal.firstElementChild.offsetWidth + 16; gal.scrollBy({left:d*w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); };
+document.getElementById('prev').addEventListener('click', ()=>step(-1));
+document.getElementById('next').addEventListener('click', ()=>step(1));
+gal.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault();step(1);} if(e.key==='ArrowLeft'){e.preventDefault();step(-1);} });
+
+/* newsletter (mock) */
+document.getElementById('news').addEventListener('submit', e=>{ e.preventDefault(); document.getElementById('newsMsg').textContent = 'Thanks! (Mockup: nothing was sent.)'; });
+}
+</script>
+</body>
+</html>
