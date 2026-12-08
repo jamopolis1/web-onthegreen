@@ -45,8 +45,13 @@ jobs:
           case "$h" in *://*) echo "::warning::FTP_SERVER had a scheme like ftp://; removed it."; h="${h#*://}";; esac
           h="${h%%/*}"; h="${h%%:*}"
           echo "::add-mask::$h"
-          if printf '%s' "$h" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then echo "::notice::Host is an IPv4 address."; else echo "::notice::Host is a name with ${#h} characters."; fi
-          if getent hosts "$h" >/dev/null; then echo "::notice::Host resolves."; else echo "::error::FTP_SERVER does not resolve. Set it to the server IP from hPanel, e.g. 82.x.x.x."; exit 1; fi
+          if printf '%s' "$h" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then
+            echo "::notice::Host is an IPv4 address."
+          elif getent ahosts "$h" >/dev/null; then
+            echo "::notice::Host is a name that resolves."
+          else
+            echo "::error::FTP_SERVER (a name with ${#h} characters) does not resolve. Set it to the server IP from hPanel, e.g. 82.x.x.x."; exit 1
+          fi
           echo "server=$h" >> "$GITHUB_OUTPUT"
 
       - name: Upload site/ to public_html
