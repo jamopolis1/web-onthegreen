@@ -32,11 +32,27 @@ jobs:
         if: env.FTP_SERVER == ''
         run: echo "::notice::FTP_SERVER secret is not set, so nothing was uploaded."
 
+      # Tolerate copy-paste slips in the secret (spaces, line breaks, ftp:// prefix, trailing slash or port)
+      # and report what was cleaned up, without ever printing the value.
+      - name: Check FTP host
+        id: host
+        if: env.FTP_SERVER != ''
+        run: |
+          raw="$FTP_SERVER"
+          h=$(printf '%s' "$raw" | tr -d '[:space:]')
+          [ "$h" != "$(printf '%s' "$raw")" ] && echo "::warning::FTP_SERVER contained spaces or line breaks; removed them."
+          case "$h" in *://*) echo "::warning::FTP_SERVER had a scheme like ftp://; removed it."; h="${h#*://}";; esac
+          h="${h%%/*}"; h="${h%%:*}"
+          echo "::add-mask::$h"
+          if printf '%s' "$h" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then echo "::notice::Host is an IPv4 address."; else echo "::notice::Host is a name with ${#h} characters."; fi
+          if getent hosts "$h" >/dev/null; then echo "::notice::Host resolves."; else echo "::error::FTP_SERVER does not resolve. Set it to the server IP from hPanel, e.g. 82.x.x.x."; exit 1; fi
+          echo "server=$h" >> "$GITHUB_OUTPUT"
+
       - name: Upload site/ to public_html
         if: env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.host.outputs.server }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
