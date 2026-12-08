@@ -7,6 +7,7 @@
 #   FTP_PASSWORD  the FTP account's password
 # The FTP account's directory should be the site's public_html, so uploads land in the web root.
 # Until the secrets exist, the workflow runs but skips the upload.
+# To redeploy without a change: GitHub → Actions → Deploy site to Hostinger → Run workflow.
 name: Deploy site to Hostinger
 
 on:
