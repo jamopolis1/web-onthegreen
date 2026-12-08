@@ -44,7 +44,7 @@ Mistakes to avoid: builder placeholders left live, CTAs that don't go to a store
 | **Home** (`/`) | Converts visitors. Most of the site lives here. |
 | **Press kit** (`/press`) | Fact sheet, description, features, logos, key art, screenshots, trailer links, contact, one zip download |
 | **News** (`/news`) | Launch announcement, patch notes, dev logs. Markdown files, easy to add. |
-| **Making of** (`/making-of`) | Behind-the-scenes deep dive: solo dev + AI agents (port of the "Building On the Green" artifact). See below. |
+| **Making of** (`/making-of`) | Behind-the-scenes deep dive: solo dev + AI agents (ported from the "Building On the Green" artifact on 2026-12-08 as `mockup/making-of.html`). See below. |
 | **FAQ** (`/faq`) | Platforms, Steam Deck, languages, price, save sync, refunds, AI disclosure |
 | **Privacy policy** (`/privacy-policy`) | Keep this URL. Steam links to it. |
 | **404** | On-brand ("Out of bounds. Take a stroke and try again.") |
@@ -92,7 +92,7 @@ Source: the "Building On the Green" artifact, a 10-hole long read with live demo
 - Fully responsive, mobile-first, with touch-friendly carousels and thumb-reach CTAs.
 - Fast: Lighthouse 90+ on mobile, WebP/AVIF images, lazy-loaded media, no heavy frameworks shipped to the browser.
 - SEO and sharing: title/description per page, Open Graph and Twitter card images, `VideoGame` JSON-LD, sitemap, robots.txt.
-- Analytics: privacy-friendly, cookieless (e.g. Plausible, or Cloudflare Web Analytics, which is free) with outbound-click events on Steam buttons. No cookie banner needed.
+- Analytics: **Google Analytics 4** (property 539234933; decided 2026-12-07), in `analytics.js`. It uses Consent Mode v2: analytics cookies stay off until the visitor clicks Allow on a small banner (cookieless pings before that), ads storage is always denied, and "Cookie settings" in the footer reopens the choice. Events: `steam_click` (label, position, app) and `trailer_play`; mark `steam_click` as a key event in GA. Nothing loads on localhost or previews. Measurement ID `G-TBDR61TGBZ` (added 2026-12-08). Also loaded on the making-of page. **Still needed:** a privacy policy update mentioning GA.
 - UTM tags on every Steam link.
 - Accessibility: WCAG AA contrast, keyboard navigation, `prefers-reduced-motion` stops video loops and animations, alt text.
 - **Localization-ready:** the game ships in 15 languages, so strings live in a dictionary. Launch in English and add the top languages (e.g. DE, FR, ES, JA, ZH, PT-BR) after launch.

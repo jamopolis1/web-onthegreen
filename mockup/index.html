@@ -68,12 +68,17 @@ a{color:inherit}
 
 @media(max-width:900px){.hero .wrap{min-height:0;padding-block:56px 48px}.hero::before{background:linear-gradient(180deg,rgba(14,52,32,.7),rgba(14,52,32,.35) 60%,rgba(14,52,32,.6))}}
 
+/* steam widget */
+.steam-widget{background:#0A2817;padding-block:28px;border-bottom:1px solid rgba(255,255,255,.08)}
+.steam-widget .wrap{display:flex;justify-content:center}
+.steam-widget iframe{display:block;width:100%;max-width:646px;height:190px;border:0;border-radius:6px;background:#1b2838}
+
 /* trailer */
 .trailer{background:var(--deep)}
 .trailer .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:center}
 .trailer h2{color:#fff}
 .trailer p{color:#C9DCCB}
-.player{position:relative;display:block;width:100%;padding:0;border:0;cursor:pointer;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000 url(img/keyart.jpg) center/cover;box-shadow:0 0 0 4px #FFF6E3,0 18px 40px rgba(0,0,0,.4)}
+.player{position:relative;display:block;width:100%;padding:0;border:0;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000 url(img/keyart.jpg) center/cover;box-shadow:0 0 0 4px #FFF6E3,0 18px 40px rgba(0,0,0,.4)}
 .player::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
 .play{position:absolute;z-index:1;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--blue);box-shadow:0 5px 0 var(--blue2);display:grid;place-items:center;transition:transform .15s}
 .player:hover .play{transform:scale(1.07)}
@@ -83,8 +88,9 @@ a{color:inherit}
 @media(max-width:860px){.trailer .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* how it plays */
-.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:center}
-.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px 48px;align-items:center}
+.steps{grid-column:1/-1;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr);gap:16px}}
 .steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
 .steps .n{width:48px;height:48px;border-radius:12px;background:var(--green);color:#fff;font:700 24px/48px Fredoka,sans-serif;text-align:center}
 .steps b{display:block;color:var(--ink);font-size:18px}
@@ -108,7 +114,6 @@ a{color:inherit}
 .feat .media{aspect-ratio:780/438;background:var(--rough)}
 .feat .media img{width:100%;height:100%;object-fit:cover}
 .feat .txt{padding:22px 24px 26px;display:grid;gap:8px}
-.feat .quip{font:500 17px/1.3 Fredoka,sans-serif;color:var(--accent)}
 @media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}}
 
 /* modes */
@@ -122,39 +127,6 @@ a{color:inherit}
 .mode ul{margin:0;padding-left:18px;display:grid;gap:4px}
 @media(max-width:1000px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.mode{grid-template-columns:minmax(0,1fr)}.mode img{min-height:0;aspect-ratio:1}}
-
-/* trailer: load the YouTube player in place only when clicked */
-const player = document.getElementById('player');
-player.addEventListener('click', ()=>{
-  if (player.classList.contains('on')) return;
-  const f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/iognkNpkMkE?autoplay=1&rel=0';
-  f.title = 'On the Green: Endless Golf trailer';
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen = true;
-  player.classList.add('on'); player.append(f);
-});
-
-/* gallery */
-.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:32px;scrollbar-width:thin}
-.gal figure{flex:0 0 min(78%,560px);scroll-snap-align:start;margin:0}
-.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px}
-.gal figcaption{font-size:15px;color:var(--muted);margin-top:8px}
-.galhead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.arrows{display:flex;gap:8px}
-.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
-
-/* clubhouse */
-.club-h{background:var(--deep);color:#C9DCCB}
-.club-h h2{color:#fff}
-.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
-.cbox{background:#164A2D;border-radius:20px;padding:26px;display:grid;gap:12px;align-content:start}
-.cbox h3{color:#fff}
-form{display:flex;gap:10px;flex-wrap:wrap}
-input[type=email]{flex:1 1 220px;min-height:52px;border-radius:12px;border:2px solid #3C7552;background:#0E3420;color:#fff;font:16px 'DM Sans',sans-serif;padding:0 14px}
-input::placeholder{color:#8FAE95}
-.note{font-size:14px;color:#8FAE95}
-@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
@@ -188,13 +160,14 @@ footer a:hover{text-decoration:underline}
 @media(max-width:760px){.mock{bottom:84px;right:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.play{transition:none}}
 </style>
+<script src="analytics.js" defer></script>
 </head>
 <body>
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="mark" href="#top"><img src="img/logo.png" alt="On the Green: Endless Golf home" width="1280" height="389"></a>
-    <div class="links"><a href="#how">How it plays</a><a href="#features">Features</a><a href="#modes">Modes</a><a href="#media">Media</a><a href="#making-of">Making of</a><a href="#press">Press</a></div>
+    <div class="links"><a href="#trailer">Trailer</a><a href="#how">How it plays</a><a href="#features">Features</a><a href="#modes">Modes</a><a href="#making-of">Making of</a></div>
     <a class="btn buy" data-cta="primary" href="https://store.steampowered.com/app/4750590/?utm_source=website&utm_medium=nav">Wishlist</a>
   </div>
 </nav>
@@ -216,16 +189,21 @@ footer a:hover{text-decoration:underline}
   </div>
 </header>
 
-<section class="trailer band" id="media">
+<section class="steam-widget" aria-label="On the Green on Steam">
   <div class="wrap">
-    <button class="player" id="player" type="button" aria-label="Play the trailer">
-      <span class="play"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>
-    </button>
+    <iframe src="https://store.steampowered.com/widget/4750590/" title="On the Green: Endless Golf on Steam" width="646" height="190" loading="lazy"></iframe>
+  </div>
+</section>
+
+<section class="trailer band" id="trailer">
+  <div class="wrap">
+    <div class="player">
+      <iframe src="https://www.youtube-nocookie.com/embed/iognkNpkMkE?rel=0" title="On the Green: Endless Golf trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
     <div style="display:grid;gap:14px">
       <h2>Tee it up</h2>
       <p>Pick a club, roll the die, play it where it lies. Rivals swing between your shots while two commentators call every bunker, birdie and blunder.</p>
       <p><a class="yt" href="https://youtu.be/iognkNpkMkE" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
-      <p class="note" style="color:#8FAE95">Plays right here on the live site. This mockup viewer blocks YouTube, so use the link above to watch it here.</p>
     </div>
   </div>
 </section>
@@ -235,22 +213,22 @@ footer a:hover{text-decoration:underline}
     <div>
       <h2>Pick a club. Roll the die. Play it where it lies.</h2>
       <p class="lede" style="margin-top:16px">Every club card shows how far the ball goes from each kind of ground. No club is simply better, so the real game is knowing which card to play now and which to save.</p>
+    </div>
+    <figure><img src="img/gif-coastal.gif" alt="A coastal hole mid-round: a hand of club cards, the die and the ball travelling down the fairway" loading="lazy"><figcaption>A coastal par 6, mid-round.</figcaption></figure>
       <ol class="steps">
         <li><span class="n">1</span><div><b>Draw your hand</b>Your hand comes from your bag. Build that bag in the Pro Shop between matches.</div></li>
         <li><span class="n">2</span><div><b>Roll the die</b>The face sets how far your club sends the ball from your current lie.</div></li>
         <li><span class="n">3</span><div><b>Play it where it lies</b>Bunkers, rough, water and launchers decide what your next card can do.</div></li>
       </ol>
-    </div>
-    <figure><img src="img/gif-coastal.gif" alt="A coastal hole mid-round: a hand of club cards, the die and the ball travelling down the fairway" loading="lazy"><figcaption>A coastal par 6, mid-round.</figcaption></figure>
   </div>
 </section>
 
 <section class="band" style="padding-top:0">
   <div class="wrap">
     <div class="score" aria-label="Game at a glance">
-      <div><b>311</b><span>hand-built holes</span></div>
-      <div><b>12</b><span>story campaigns</span></div>
-      <div><b>10</b><span>biomes, from links to cherry blossom</span></div>
+      <div><b>300+</b><span>unique holes, each tested by hand</span></div>
+      <div><b>12</b><span>stories</span></div>
+      <div><b>10</b><span>biomes, golfing around the world</span></div>
       <div><b>50+</b><span>club cards in 6 tiers</span></div>
       <div><b>12</b><span>run types plus Endless Tour</span></div>
       <div><b>15</b><span>languages, fully voiced</span></div>
@@ -262,10 +240,10 @@ footer a:hover{text-decoration:underline}
   <div class="wrap">
     <h2>Golf, but make it a deckbuilder</h2>
     <div class="feats">
-      <article class="feat"><div class="media"><img src="img/gif-proshop.gif" alt="The Pro Shop between matches, offering club cards and special cards" loading="lazy"></div><div class="txt"><h3>Your bag is the deck</h3><p>More than 50 club cards across 6 tiers, plus 10+ single-use specials. Buy, swap and trim your bag in the Pro Shop between matches.</p><p class="quip">Fourteen clubs is a rule. Not here.</p></div></article>
-      <article class="feat"><div class="media"><img src="img/gif-launchers.gif" alt="A ball bouncing along a forest hole off hills and cart paths" loading="lazy"></div><div class="txt"><h3>Every lie is a puzzle</h3><p>Six terrains with their own distance curves. Hills, cart paths and rocks bounce the ball on; bunkers and water punish a lazy card.</p><p class="quip">The cart path is a valid strategy.</p></div></article>
-      <article class="feat"><div class="media"><img src="img/gif-opponents.gif" alt="Rival golfers taking their turns on a desert green" loading="lazy"></div><div class="txt"><h3>Rivals who play by your rules</h3><p>A field of AI golfers takes its shots between yours, and Ed and Sandy call the round, getting chattier as the pressure climbs.</p><p class="quip">“You’re sounding nervous, Edward.”</p></div></article>
-      <article class="feat"><div class="media"><img src="img/biome-japan.jpg" alt="A cherry-blossom course with a castle on the hill" loading="lazy"></div><div class="txt"><h3>311 holes, 10 biomes</h3><p>Parkland, coastal cliffs, desert, tropical beaches, Scottish links and cherry-blossom courses, every hole designed by hand.</p><p class="quip">Mind the castle.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/gif-proshop.gif" alt="The Pro Shop between matches, offering club cards and special cards" loading="lazy"></div><div class="txt"><h3>Your bag is the deck</h3><p>More than 50 club cards across 6 tiers, plus 10+ single-use specials. Buy, swap and trim your bag in the Pro Shop between matches.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/gif-launchers.gif" alt="A ball bouncing along a forest hole off hills and cart paths" loading="lazy"></div><div class="txt"><h3>Every lie is a puzzle</h3><p>Six terrains with their own distance curves. Hills, cart paths and rocks bounce the ball on; bunkers and water punish a lazy card.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/gif-opponents.gif" alt="Rival golfers taking their turns on a desert green" loading="lazy"></div><div class="txt"><h3>Rivals who play by your rules</h3><p>A field of AI golfers takes its shots between yours, and Ed and Sandy call the round, getting chattier as the pressure climbs.</p></div></article>
+      <article class="feat"><div class="media"><img src="img/biome-japan.jpg" alt="A Japanese course with a castle on the hill" loading="lazy"></div><div class="txt"><h3>300+ holes, 10 biomes</h3><p>Golf around the world, from parkland, coastal cliffs and desert to tropical beaches, Scotland and Japan. Every hole tested and tuned by hand.</p></div></article>
     </div>
   </div>
 </section>
@@ -274,38 +252,19 @@ footer a:hover{text-decoration:underline}
   <div class="wrap">
     <h2>Two ways to play</h2>
     <div class="mgrid">
-      <article class="mode"><img src="img/story-02.jpg" alt="A grinning grandmother golfer holds a trophy while two rivals scowl behind her" loading="lazy"><div class="txt"><h3>Story Mode</h3><p>Twelve stories, each with its own golfer, starting bag and field of rivals.</p><ul><li>A tutorial plus 11 campaigns</li><li>Unlock new sections as you win</li><li>Characters with grudges</li></ul></div></article>
-      <article class="mode"><img src="img/story-03.jpg" alt="An international field of young golfers in front of a globe" loading="lazy"><div class="txt"><h3>Run Mode</h3><p>Seeded runs built from hand-made holes. Share a seed, race a friend.</p><ul><li>12 run types and an Endless Tour</li><li>10 golfers, 10 starting bags</li><li>Shops, specials and elimination</li></ul></div></article>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <div class="galhead"><h2>Pick your course</h2><div class="arrows"><button type="button" id="prev" aria-label="Previous image">←</button><button type="button" id="next" aria-label="Next image">→</button></div></div>
-    <div class="gal" id="gal" tabindex="0" aria-label="Screenshots"></div>
-  </div>
-</section>
-
-<section class="club-h band" id="community">
-  <div class="wrap">
-    <h2>Join the clubhouse</h2>
-    <div class="cgrid">
-      <div class="cbox"><h3>Discord</h3><p>Share seeds, post your worst lie of the day and tell the developer what to fix next.</p><a class="btn buy" href="#community" style="justify-self:start">Join the Discord</a><p class="note">Server link to come.</p></div>
-      <div class="cbox"><h3>Launch-day email</h3><p>One email when the full game goes live, then the occasional dev log. No spam.</p>
-        <form id="news"><label for="email" class="note" style="flex-basis:100%">Email address</label><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"><button class="btn buy" type="submit">Notify me</button></form>
-        <p class="note" id="newsMsg">Mockup: the form doesn’t send anything yet.</p></div>
+      <article class="mode"><img src="img/story-02.jpg" alt="A grinning grandmother golfer holds a trophy while two rivals scowl behind her" loading="lazy"><div class="txt"><h3>Story Mode</h3><p>Twelve stories, each with its own golfer, starting bag and field of rivals.</p><ul><li>12 stories, starting with the tutorial</li><li>Unlock new sections as you win</li><li>Characters with grudges</li></ul></div></article>
+      <article class="mode"><img src="img/story-03.jpg" alt="An international field of young golfers in front of a globe" loading="lazy"><div class="txt"><h3>Run Mode</h3><p>Seeded runs built from hand-approved holes. Share a seed, race a friend.</p><ul><li>12 run types and an Endless Tour</li><li>10 golfers, 10 starting bags</li><li>Shops, specials and elimination</li></ul></div></article>
     </div>
   </div>
 </section>
 
 <section class="band" id="making-of">
   <div class="wrap about">
-    <img src="img/biome-tropical.jpg" alt="A tropical beach course lined with palm trees" loading="lazy">
+    <img src="img/course-designer.jpg" alt="The Course Designer tool in Unity, with three holes laid out as strips of section art" loading="lazy">
     <div>
-      <h2>Made by one designer and a team of AI agents</h2>
-      <p class="lede" style="margin-top:16px">On the Green is a solo project from Jamopolis. Agents helped write the code, the tools and 14 translations; every design call, playtest and final say stayed human.</p>
-      <a class="more" href="#making-of">See how it was built →</a>
+      <h2>Made by one developer. Here’s exactly how.</h2>
+      <p class="lede" style="margin-top:16px">Built solo by a developer with 20+ years in games. AI helped with code, translation, voices and some art; every word, design call and playtest is mine.</p>
+      <a class="more" href="making-of.html">See how it was built →</a>
     </div>
   </div>
 </section>
@@ -324,9 +283,9 @@ footer a:hover{text-decoration:underline}
 <footer>
   <div class="wrap">
     <div><a class="mark" href="#top"><img src="img/logo.png" alt="On the Green: Endless Golf home" width="1280" height="389"></a><p style="margin-top:10px">Endless Golf. Windows and macOS on Steam. © 2026 Jamopolis.</p></div>
-    <div><h4>Game</h4><ul><li><a href="https://store.steampowered.com/app/4750590/">Steam page</a></li><li><a href="#making-of">Making of</a></li><li><a href="#press">Press kit</a></li><li><a href="#how">FAQ</a></li></ul></div>
-    <div><h4>Follow</h4><ul><li><a href="https://www.youtube.com/@jamopolisgames">YouTube</a></li><li><a href="https://www.tiktok.com/@onthegreengame">TikTok</a></li><li><a href="https://www.instagram.com/jamopolisgames/">Instagram</a></li><li><a href="#community">Discord</a></li></ul></div>
-    <div><h4>Legal</h4><ul><li><a href="https://onthegreengame.com/privacy-policy">Privacy policy</a></li><li><a href="#press">Contact</a></li></ul></div>
+    <div><h4>Game</h4><ul><li><a href="https://store.steampowered.com/app/4750590/">Steam page</a></li><li><a href="making-of.html">Making of</a></li><li><a href="#press">Press kit</a></li><li><a href="#how">FAQ</a></li></ul></div>
+    <div><h4>Follow</h4><ul><li><a href="https://www.youtube.com/@jamopolisgames">YouTube</a></li><li><a href="https://www.tiktok.com/@onthegreengame">TikTok</a></li><li><a href="https://www.instagram.com/jamopolisgames/">Instagram</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="privacy-policy/index.html">Privacy policy</a></li><li><a href="#press">Contact</a></li><li><a href="#" data-consent-open>Cookie settings</a></li></ul></div>
   </div>
 </footer>
 
@@ -358,7 +317,7 @@ const when = launch.toLocaleString(undefined, {weekday:'short', day:'numeric', m
 /* Every button goes to Steam. Labels per launch state: [primary, secondary], nav, sticky bar */
 const STATES = {
   pre:   {p:['Wishlist on Steam', CONFIG.game], s:['Play the free demo', CONFIG.demo], nav:'Wishlist', bar:['Wishlist','Free demo'],
-          status:()=>`<span class="pill">Full game <b>December 2026</b></span><span class="pill">Free demo out now</span>`, final:'Wishlist it on Steam, and play the free demo today.'},
+          status:()=>`<span class="pill">Full game <b>December 11</b></span>`, final:'Wishlist it on Steam, and play the free demo today.'},
   dated: {p:['Wishlist on Steam', CONFIG.game], s:['Play the free demo', CONFIG.demo], nav:'Wishlist', bar:['Wishlist','Free demo'],
           status:()=>`<span class="pill">Launches <b>${when}</b></span><span class="pill" id="cd"></span>`, final:'Wishlist now and Steam will tell you the moment it launches.'},
   live:  {p:['Get it on Steam', CONFIG.game], s:['Try the free demo', CONFIG.demo], nav:'Get it on Steam', bar:['Get it on Steam','Free demo'],
@@ -384,7 +343,7 @@ function setState(k){
     const u = new URL(url); u.searchParams.set('utm_source','website'); u.searchParams.set('utm_medium', a.closest('.nav')?'nav':a.closest('.bar')?'bar':a.closest('.final')?'footer':'hero');
     a.href = u.toString();
   });
-  statusEl.innerHTML = st.status() + '<span class="platforms">Windows · macOS · Steam</span>';
+  statusEl.innerHTML = st.status() + '<span class="pill">Windows</span><span class="pill">macOS</span>';
   document.getElementById('finalLine').textContent = st.final;
   clearInterval(cdTimer); if(k==='dated'){ tick(); cdTimer = setInterval(tick, 30000); }
 }
@@ -393,24 +352,6 @@ sel.addEventListener('change', ()=>setState(sel.value));
 setState('pre');
 if (matchMedia('(max-width:760px)').matches) document.querySelector('.mock').open = false;
 
-/* gallery */
-const SHOTS = [
-  ['biome-japan.jpg','Cherry-blossom course with a castle on the hill'],
-  ['biome-scotland.jpg','Scottish links beside a ruined castle'],
-  ['biome-tropical.jpg','Tropical beach course lined with palms'],
-  ['run-05.jpg','Run Mode: Tournament Field'],
-  ['run-04.jpg','Run Mode: Mountain Lodge'],
-  ['run-03.jpg','Run Mode: Country Club']
-];
-const gal = document.getElementById('gal');
-gal.innerHTML = SHOTS.map(([f,c])=>`<figure><img src="img/${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
-const step = d => { const w = gal.firstElementChild.offsetWidth + 16; gal.scrollBy({left:d*w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); };
-document.getElementById('prev').addEventListener('click', ()=>step(-1));
-document.getElementById('next').addEventListener('click', ()=>step(1));
-gal.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault();step(1);} if(e.key==='ArrowLeft'){e.preventDefault();step(-1);} });
-
-/* newsletter (mock) */
-document.getElementById('news').addEventListener('submit', e=>{ e.preventDefault(); document.getElementById('newsMsg').textContent = 'Thanks! (Mockup: nothing was sent.)'; });
 }
 </script>
 </body>

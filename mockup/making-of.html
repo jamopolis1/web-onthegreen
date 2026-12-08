@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How On the Green Was Made | On the Green: Endless Golf</title>
+<meta name="description" content="One designer, one year: how a solo developer used AI agents for code, 15-language voiceover and localization in the golf roguelike On the Green, and who did what.">
+<link rel="canonical" href="https://onthegreengame.com/making-of">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="On the Green: Endless Golf">
+<meta property="og:title" content="One designer, one year. Can AI assistance help a solo game?">
+<meta property="og:description" content="How On the Green was made: a solo designer, AI agents, ~25k voice clips in 15 languages, and every design decision made by a human.">
+<meta property="og:url" content="https://onthegreengame.com/making-of">
+<meta property="og:image" content="https://onthegreengame.com/img/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="analytics.js" defer></script>
+<style>
+/* Layout: a long-form yardage book. Full-width bands alternate fairway (cream) and rough (deep green); each deep dive opens on course art. Unity menu paths and code run in mono throughout. */
+:root {
+  --bg: #F7F2E6;
+  --surface: #FFFDF7;
+  --line: #E4DCC8;
+  --head: #2B6E3F;
+  --ink: #12301F;
+  --body: #3F4A42;
+  --muted: #6E7363;
+  --accent: #B8431C;
+  --accent-fill: #E2572B;
+  --gold: #A9780F;
+  --gold-fill: #F2C14E;
+  --band: #12301F;
+  --band-2: #1C4530;
+  --band-3: #2A5A40;
+  --band-ink: #F7F2E6;
+  --band-body: #C9DCCB;
+  --band-muted: #8FAE95;
+  --band-accent: #F28A5E;
+  --band-gold: #F2C14E;
+  --code-bg: #EFE8D6;
+  --t-tee: #6FA35A; --t-fairway: #8CC56B; --t-rough: #3F7A33; --t-bunker: #E6D195; --t-green: #B9E38C; --t-oob: #3A7CA5;
+  --display: 'Fredoka', 'Trebuchet MS', Verdana, sans-serif;
+  --text: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E2117; --surface: #15301F; --line: #2A4A37; --ink: #F3EEDF; --body: #C9D6CB; --muted: #8FA596;
+    --accent: #F28A5E; --accent-fill: #E2572B; --gold: #F2C14E; --gold-fill: #F2C14E;
+    --band: #081710; --band-2: #12301F; --band-3: #1F4A33; --band-ink: #F7F2E6; --band-body: #C9DCCB; --band-muted: #8FAE95; --band-accent: #F28A5E; --band-gold: #F2C14E;
+    --code-bg: #0A1A12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E2117; --surface: #15301F; --line: #2A4A37; --ink: #F3EEDF; --body: #C9D6CB; --muted: #8FA596;
+  --accent: #F28A5E; --accent-fill: #E2572B; --gold: #F2C14E; --gold-fill: #F2C14E;
+  --band: #081710; --band-2: #12301F; --band-3: #1F4A33; --band-ink: #F7F2E6; --band-body: #C9DCCB; --band-muted: #8FAE95; --band-accent: #F28A5E; --band-gold: #F2C14E;
+  --code-bg: #0A1A12; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--body); font-family: var(--text); font-size: 18px; line-height: 1.6; }
+h1, h2, h3, h4 { font-family: var(--display); color: var(--ink); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+p, ul, ol { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold-fill); outline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; color: var(--ink); overflow-wrap: anywhere; }
+b, strong { color: var(--ink); }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+section.band { padding-block: 88px; }
+section.band.tight { padding-block: 64px; }
+.stack { display: flex; flex-direction: column; gap: 32px; }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 21px; line-height: 1.55; }
+h2 { font-size: clamp(32px, 4.4vw, 48px); }
+h3 { font-size: 26px; }
+h4 { font-size: 20px; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.gap-top { margin-top: 24px; }
+
+.dark { background: var(--band); color: var(--band-body); }
+.dark h2, .dark h3, .dark h4, .dark b, .dark strong { color: var(--band-ink); }
+.dark .eyebrow { color: var(--band-accent); }
+.dark .muted { color: var(--band-muted); }
+.dark a { color: var(--band-accent); }
+.dark :not(pre) > code { background: var(--band-2); color: var(--band-gold); }
+
+/* Hero */
+.hero { position: relative; background: #081710; overflow: hidden; }
+.hero-art { position: absolute; inset: 0; background: url(img/hero.jpg) 70% center/cover no-repeat; }
+.hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,23,16,0.95) 0%, rgba(8,23,16,0.86) 58%, rgba(8,23,16,0.35) 100%); }
+.hero .wrap { position: relative; padding-block: 88px 60px; display: flex; flex-direction: column; gap: 22px; }
+.homelink { align-self: flex-start; color: rgba(247,242,230,0.82); font-size: 15px; font-weight: 600; text-decoration: none; padding: 10px 0; margin: -48px 0 12px; }
+.homelink:hover, .homelink:focus-visible { color: #F7F2E6; text-decoration: underline; }
+.btn-green { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #76AE52; box-shadow: 0 5px 0 #5A853E; color: #fff; font: 700 18px/1 var(--display); text-decoration: none; white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.3); transition: transform .12s; }
+.btn-green:hover { background: #82BB5E; }
+.btn-green:active { transform: translateY(2px); }
+.btn-green:focus-visible { outline: 3px solid #F2C14E; outline-offset: 3px; }
+.herocta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.herocta .skip { color: #F7F2E6; font-weight: 600; text-underline-offset: 3px; }
+.hero h1 { color: #F7F2E6; font-size: clamp(34px, 4.6vw, 58px); max-width: 28ch; }
+.hero .punch { font-family: var(--display); font-weight: 500; color: #F2C14E; font-size: clamp(19px, 2vw, 23px); line-height: 1.35; max-width: 56ch; }
+.hero .lede { color: #DCE8DD; max-width: 64ch; }
+.hero .eyebrow { color: #F28A5E; }
+.hero .byline { color: #A9C2AE; font-size: 15px; }
+.statrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid rgba(247,242,230,0.22); margin-top: 4px; }
+.intro { max-width: 70ch; color: var(--ink); }
+.stat { padding: 20px 16px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.stat .n { font-family: var(--display); font-size: 40px; font-weight: 600; color: #F2C14E; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .l { font-size: 15px; color: #C9DCCB; line-height: 1.35; }
+
+/* Scorecard contents */
+.card-toc { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.card-toc table { border-collapse: collapse; width: 100%; min-width: 840px; font-variant-numeric: tabular-nums; }
+.card-toc th, .card-toc td { border-left: 1px solid var(--line); padding: 10px 12px; text-align: center; vertical-align: top; }
+.card-toc th:first-child, .card-toc td:first-child { border-left: none; text-align: left; font-weight: 700; color: var(--ink); width: 92px; }
+.card-toc thead th { font-family: var(--display); font-weight: 600; color: #F7F2E6; background: var(--head); font-size: 20px; border-left-color: rgba(255,255,255,0.18); }
+.card-toc td { padding: 6px; }
+.card-toc td:first-child, .card-toc tr.par td { padding: 10px 12px; }
+.card-toc td a { font-weight: 700; text-decoration: none; color: var(--accent); display: block; line-height: 1.3; padding: 8px 6px; border-radius: 8px; transition: background .12s; }
+.card-toc td a::after { content: "\00a0↓"; }
+.card-toc thead th:first-child { color: #F7F2E6; }
+.card-toc td a:hover, .card-toc td a:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: underline; text-underline-offset: 3px; }
+.toc-list { display: none; list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.toc-list li + li { border-top: 1px solid var(--line); }
+.toc-list a { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; text-decoration: none; color: var(--accent); font-weight: 700; }
+.toc-list a::after { content: "↓"; display: none; }
+.toc-list .h { width: 32px; height: 32px; border-radius: 50%; background: var(--head); color: #F7F2E6; font-family: var(--display); font-weight: 600; display: grid; place-items: center; }
+.toc-list .p { font-family: var(--mono); font-size: 13px; color: var(--muted); font-weight: 400; }
+@media (max-width: 760px) { .card-toc { display: none; } .toc-list { display: block; } }
+.card-toc tr.par td { font-family: var(--mono); font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Openers */
+.video-fig { margin: 0; max-width: 900px; }
+.video { position: relative; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #081710 url(img/hero.jpg) center/cover; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.opener { position: relative; min-height: 320px; display: flex; align-items: flex-end; background: #081710; overflow: hidden; }
+.opener .art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.opener .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,23,16,0.95) 0%, rgba(8,23,16,0.55) 60%, rgba(8,23,16,0.15) 100%); }
+.opener .wrap { position: relative; width: 100%; padding-block: 120px 48px; display: flex; flex-direction: column; gap: 14px; }
+.opener h2 { color: #F7F2E6; font-size: clamp(36px, 5.5vw, 60px); }
+.opener .eyebrow { color: #F28A5E; }
+.opener p { color: #DCE8DD; max-width: 60ch; font-size: 20px; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dark .panel { background: var(--band-2); border-color: transparent; }
+
+.menu { font-family: var(--mono); font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.menu span + span::before { content: "›"; margin-right: 4px; color: var(--accent); }
+.dark .menu { color: var(--band-muted); }
+
+pre { margin: 0; background: var(--code-bg); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--ink); }
+.dark pre { background: #050F0A; color: #DCE8DD; }
+pre .c { color: var(--muted); font-style: italic; }
+.dark pre .c { color: #7F9C87; }
+pre .k { color: var(--accent); }
+.dark pre .k { color: #F28A5E; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { font-size: 15px; color: var(--muted); }
+.dark figcaption { color: var(--band-muted); }
+
+/* Flows */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; }
+.flow .step { flex: 1 1 150px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.flow .step b { font-family: var(--display); font-weight: 600; font-size: 17px; }
+.flow .step span { font-size: 14.5px; line-height: 1.4; }
+.flow .arrow { flex: 0 0 28px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; font-size: 20px; }
+.dark .flow .step { background: var(--band-2); border-color: transparent; }
+.dark .flow .arrow { color: var(--band-accent); }
+.flow .step.hot { border: 2px solid var(--accent-fill); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table.data { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+table.data th, table.data td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.data tr:last-child td { border-bottom: none; }
+table.data th { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+table.data thead th { background: var(--head); color: #F7F2E6; border-bottom: none; }
+table.data thead th:first-child { border-top-left-radius: 10px; }
+table.data thead th:last-child { border-top-right-radius: 10px; }
+table.data td:first-child { color: var(--ink); font-weight: 600; }
+
+/* Club cards (hole 1) */
+.clubs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.club { background: var(--band-2); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.club h4 { font-size: 22px; }
+.club .role { font-size: 15px; color: var(--band-body); line-height: 1.45; min-height: 44px; }
+.dtable { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 15px; table-layout: fixed; }
+.dtable th { font-weight: 400; color: var(--band-muted); font-size: 13px; text-align: left; padding: 0 4px 0 0; width: 64px; }
+.dtable thead th { text-align: center; padding: 0 0 4px; width: auto; }
+.dtable thead th:first-child { width: 64px; }
+.dtable td { background: rgba(255,255,255,0.06); color: var(--band-body); text-align: center; border-radius: 5px; height: 30px; }
+.dtable tr.best td { background: var(--band-gold); color: #12301F; font-weight: 600; }
+.die { display: block; margin: 0 auto; width: 22px; height: 22px; }
+.die rect { fill: none; stroke: var(--band-muted); stroke-width: 1.6; }
+.die circle { fill: var(--band-ink); }
+.club .note { font-size: 14px; color: var(--band-muted); }
+
+/* Hole strip (hole 2 + designer) */
+.holebox { background: var(--band-2); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.strip-scroll { overflow-x: auto; padding-bottom: 4px; }
+.strip { display: grid; grid-template-columns: repeat(15, minmax(34px, 1fr)); gap: 3px; min-width: 560px; }
+.cell { position: relative; height: 64px; border-radius: 6px; display: flex; align-items: flex-end; justify-content: center; font-family: var(--mono); font-size: 11px; color: rgba(18,48,31,0.75); padding-bottom: 4px; }
+.cell[data-t="Tee"] { background: var(--t-tee); }
+.cell[data-t="Fairway"] { background: var(--t-fairway); }
+.cell[data-t="Rough"] { background: var(--t-rough); color: rgba(247,242,230,0.8); }
+.cell[data-t="Bunker"] { background: var(--t-bunker); }
+.cell[data-t="Green"] { background: var(--t-green); }
+.cell[data-t="OOB"] { background: var(--t-oob); color: rgba(247,242,230,0.85); }
+.cell.cardstart { margin-left: 6px; }
+.cell .cup { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: #12301F; box-shadow: 0 0 0 3px rgba(255,255,255,0.65); }
+.cell .ball { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: none; }
+.cell .hit { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; background: #F2C14E; color: #12301F; border-radius: 4px; padding: 0 4px; line-height: 16px; white-space: nowrap; }
+.cell.reach { outline: 2px solid #F2C14E; outline-offset: -2px; }
+.cardlabels { display: grid; grid-template-columns: 3fr 3fr 3fr 6fr; gap: 9px; min-width: 560px; font-size: 12px; color: var(--band-muted); font-family: var(--mono); margin-top: 6px; }
+.cardlabels span { border-top: 2px solid var(--band-3); padding-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--band-muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+
+.controls { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lbl { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--band-muted); min-width: 64px; }
+.chip { font: inherit; font-size: 14.5px; border: 1px solid var(--band-3); background: transparent; color: var(--band-ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chip:hover:not(:disabled) { border-color: var(--band-gold); }
+.chip[aria-pressed="true"] { background: var(--band-gold); color: #12301F; border-color: var(--band-gold); font-weight: 600; }
+.chip:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn { font: inherit; font-weight: 700; font-size: 15px; border: none; border-radius: 10px; padding: 10px 18px; cursor: pointer; background: var(--accent-fill); color: #fff; }
+.btn.ghost { background: transparent; border: 1px solid var(--band-3); color: var(--band-ink); font-weight: 600; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.readout { font-family: var(--mono); font-size: 14px; color: var(--band-ink); background: #050F0A; border-radius: 10px; padding: 12px 14px; min-height: 48px; line-height: 1.5; }
+.readout .ok { color: #9FD98A; } .readout .bad { color: #F28A5E; }
+.hist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: end; height: 120px; }
+.hist .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; }
+.hist .b { width: 100%; background: var(--band-gold); border-radius: 4px 4px 0 0; min-height: 2px; }
+.hist .v { font-family: var(--mono); font-size: 12px; color: var(--band-ink); }
+.hist .m { font-size: 12px; color: var(--band-muted); }
+
+/* Catalog */
+.catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.catalog .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15.5px; }
+.count { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+
+/* Data model tree */
+.explorer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; align-items: start; }
+.tree { display: flex; flex-direction: column; gap: 8px; }
+.tree .node { font: inherit; text-align: left; cursor: pointer; background: var(--band-2); color: var(--band-body); border: 2px solid transparent; border-radius: 12px; padding: 11px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; position: relative; }
+.tree .node:hover { border-color: var(--band-3); }
+.tree .node[aria-selected="true"] { border-color: var(--band-gold); background: var(--band-3); }
+.tree .node b { font-family: var(--mono); font-size: 15px; color: var(--band-ink); }
+.tree .node span { font-size: 14px; line-height: 1.4; }
+.tree .node .mult { font-family: var(--mono); font-size: 12px; color: var(--band-accent); }
+.tree .l1 { margin-left: 0; } .tree .l2 { margin-left: 22px; } .tree .l3 { margin-left: 44px; } .tree .l4 { margin-left: 66px; }
+.tree-leaves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-left: 88px; }
+.so-detail { background: #050F0A; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.so-detail h4 { font-family: var(--mono); font-size: 19px; color: var(--band-gold); }
+.so-detail .why { font-size: 15.5px; color: var(--band-body); }
+.so-detail dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; font-size: 14px; border-top: 1px solid rgba(201,220,203,0.15); }
+.so-detail dt, .so-detail dd { margin: 0; padding: 7px 0; border-bottom: 1px solid rgba(201,220,203,0.15); }
+.so-detail dt { font-family: var(--mono); font-size: 13px; color: var(--band-ink); padding-right: 12px; overflow-wrap: anywhere; }
+.so-detail dd { color: var(--band-body); }
+.so-detail .tool { font-size: 14px; color: var(--band-muted); }
+.so-detail .tool b { color: var(--band-ink); }
+.mini-strip { display: flex; gap: 3px; flex-wrap: wrap; }
+.mini-strip i { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; border-radius: 5px; font-style: normal; font-family: var(--mono); font-size: 12px; color: #12301F; padding: 0 4px; }
+
+/* Pressure meter */
+.meter { display: flex; flex-direction: column; gap: 14px; }
+.meter select, .meter input[type=range] { font: inherit; font-size: 15px; }
+.meter select { background: var(--band-2); color: var(--band-ink); border: 1px solid var(--band-3); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+.meter input[type=range] { width: 100%; accent-color: #F2C14E; }
+.meter label { font-size: 14px; color: var(--band-body); display: flex; flex-direction: column; gap: 6px; }
+.meter .check { flex-direction: row; align-items: center; gap: 8px; }
+.gauge { height: 18px; border-radius: 9px; background: linear-gradient(90deg, #3F7A33 0 25%, #8CC56B 25% 50%, #F2C14E 50% 75%, #E2572B 75% 100%); position: relative; }
+.gauge .needle { position: absolute; top: -5px; width: 4px; height: 28px; background: #F7F2E6; border-radius: 2px; transform: translateX(-2px); }
+.gauge-title { font-size: 14px; font-weight: 700; color: var(--band-ink, #F7F2E6); margin-bottom: -4px; }
+.gauge-labels { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; color: var(--band-muted); font-family: var(--mono); }
+.bigread { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.bigread div { display: flex; flex-direction: column; }
+.bigread .n { font-family: var(--display); font-size: 34px; color: var(--band-gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bigread .l { font-size: 13px; color: var(--band-muted); }
+
+/* Commentary feed */
+.feed { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.feed.hot { border: 2px solid var(--accent-fill); }
+.feed-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.feed-head b { font-family: var(--display); font-weight: 600; font-size: 18px; }
+.tierpill { font-family: var(--mono); font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.tierpill.calm { background: #3F7A33; color: #fff; }
+.tierpill.clutch { background: var(--accent-fill); color: #fff; }
+.feed ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.feed li { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+.feed li > p { grid-column: 2; color: var(--ink); }
+.feed li .ev { grid-row: 1 / span 2; font-size: 12.5px; color: var(--muted); font-family: var(--mono); padding-top: 2px; }
+.feed li .fu { padding-left: 16px; margin-top: 4px; }
+.feed li.quiet > p { color: var(--muted); font-style: italic; opacity: 0.7; }
+.feed li.quiet .ev { opacity: 0.7; }
+.spk { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 4px; padding: 0 6px; margin-right: 8px; vertical-align: 1px; }
+.spk.ed { background: var(--ink); color: var(--bg); }
+.spk.sandy { background: var(--gold-fill); color: #12301F; }
+
+/* Hole pilot */
+.verdict { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.verdict.ok { background: #3F7A33; color: #fff; }
+.verdict.rev { background: var(--gold-fill); color: #12301F; }
+.comp { display: flex; flex-direction: column; gap: 6px; }
+.mini-strip .tF { background: var(--t-fairway); } .mini-strip .tB { background: var(--t-bunker); }
+.mini-strip .tW { background: var(--t-oob); color: #fff; } .mini-strip .tH { background: #C99A5B; }
+.mini-strip .tP { background: #B9B4A6; } .mini-strip .tK { background: #6E6A62; color: #fff; }
+.mini-strip .gap { min-width: 6px; background: transparent; padding: 0; }
+
+/* Bars */
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 44px; gap: 12px; align-items: center; font-size: 15.5px; }
+.bar .track { height: 22px; background: var(--band-2); border-radius: 6px; position: relative; overflow: hidden; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--band-body); border-radius: 6px; }
+.bar .v { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--band-ink); text-align: right; }
+.bar .name { color: var(--band-ink); font-weight: 600; }
+
+/* Golfer outcome */
+.golfers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.golfer { background: var(--band-2); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.golfer .was { font-size: 13.5px; color: var(--band-muted); text-decoration: line-through; text-decoration-color: rgba(242,138,94,0.7); }
+.golfer .now { font-size: 15px; color: var(--band-ink); line-height: 1.4; }
+.golfer h4 { font-size: 19px; }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; background: var(--band-3); color: var(--band-ink); }
+
+.golfers-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gcard b { font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.2; }
+.gcard span:last-child { font-size: 14.5px; line-height: 1.4; }
+.gcard .tag { background: var(--ink); color: var(--bg); }
+.gcard .tag.lock { background: var(--gold-fill); color: #12301F; }
+
+/* Build grid */
+.buildgrid { display: flex; flex-direction: column; gap: 8px; }
+.bg-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) minmax(0, 2fr); gap: 8px; }
+.bg-head span { font-family: var(--display); font-weight: 600; color: var(--ink); font-size: 18px; text-align: center; }
+.bg-row [role=rowheader] { display: flex; flex-direction: column; justify-content: center; }
+.bg-row [role=rowheader] b { font-family: var(--display); font-size: 19px; }
+.bg-row small { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.bcell { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--ink); font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.bcell small { font-weight: 400; }
+
+.rungrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rungrid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; display: block; background: #081710; }
+@media (max-width: 520px) { .rungrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Lessons */
+.lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.lesson { border-top: 3px solid var(--accent-fill); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.lesson h4 { font-size: 20px; }
+
+/* Commits chart */
+.commits { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; align-items: end; height: 200px; }
+.commits .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.commits .b { width: 100%; background: var(--band-body); opacity: 0.55; border-radius: 4px 4px 0 0; min-height: 2px; }
+.commits .b.peak { background: var(--band-accent); opacity: 1; }
+.commits .m { font-size: 12px; color: var(--band-muted); }
+.commits .v { font-family: var(--mono); font-size: 12px; color: var(--band-ink); }
+
+.rules { list-style: none; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.rules li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; }
+.dark .rules, .dark .rules li { border-color: rgba(201,220,203,0.18); }
+
+.incident { border-left: 4px solid var(--accent-fill); padding: 4px 0 4px 18px; display: flex; flex-direction: column; gap: 6px; }
+.incident h4 { font-size: 18px; }
+
+/* Agent topology */
+.topo { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.topo .hub { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr); gap: 20px; }
+.topo .box { border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.topo .box b { font-family: var(--display); font-weight: 600; font-size: 18px; }
+.topo .box span { font-size: 14px; line-height: 1.4; }
+.topo .ctl { background: var(--ink); color: var(--bg); }
+.topo .ctl b { color: var(--bg); }
+.topo .side { background: var(--surface); border: 1px solid var(--line); }
+.topo .hub { align-items: center; }
+.radial { position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
+.spokes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spokes line { stroke: var(--accent-fill); stroke-width: 0.35; stroke-dasharray: 1.2 1; opacity: 0.7; }
+.radial .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); color: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3%; gap: 2px; box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--accent-fill); }
+.radial .core b { font-family: var(--display); font-weight: 600; font-size: clamp(13px, 4cqw, 20px); color: var(--bg); }
+.radial .core span { font-size: clamp(9px, 2.3cqw, 12.5px); line-height: 1.3; opacity: 0.85; }
+.lnode { position: absolute; transform: translate(-50%, -50%); width: 15.5%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.2cqw 0.5cqw; display: flex; flex-direction: column; align-items: center; gap: 0.4cqw; }
+.lnode .flag { font-size: clamp(16px, 5cqw, 28px); line-height: 1; }
+.lnode .code { font-family: var(--mono); font-weight: 600; color: var(--ink); font-size: clamp(9px, 2.4cqw, 13px); }
+.lnode .lr { display: flex; gap: 2px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #fff; font-style: normal; vertical-align: -3px; }
+.lnode .dot { width: clamp(11px, 3cqw, 16px); height: clamp(11px, 3cqw, 16px); font-size: clamp(7px, 1.8cqw, 9.5px); }
+.dot.l { background: #3F7A33; } .dot.r { background: var(--accent-fill); }
+.states { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--mono); font-size: 13px; }
+.states .s { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); color: var(--ink); }
+.states .s.good { background: #3F7A33; color: #fff; border-color: #3F7A33; }
+.states .s.warn { border-color: var(--accent-fill); color: var(--accent); }
+.states .to { color: var(--muted); }
+
+.roles { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); align-self: center; }
+.roles li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.roles p { font-size: 15px; line-height: 1.45; }
+@media (max-width: 520px) { .roles li { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+/* Timeline */
+.timeline { list-style: none; padding: 0; position: relative; display: flex; flex-direction: column; gap: 0; }
+.timeline::before { content: ""; position: absolute; left: 110px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.timeline li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 32px; padding-block: 14px; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: 105px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); }
+.timeline li.key::before { background: var(--accent-fill); border-color: var(--accent-fill); }
+.timeline .date { font-family: var(--mono); font-size: 14px; color: var(--muted); text-align: right; padding-top: 2px; }
+.timeline .what { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.timeline .what h4 { font-size: 19px; }
+.timeline .what p { font-size: 15.5px; }
+.who { display: flex; flex-wrap: wrap; gap: 6px; }
+.who span { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 1px 9px; }
+.who .me { background: var(--ink); color: var(--bg); }
+.who .agent { background: var(--code-bg); color: var(--ink); border: 1px solid var(--line); }
+.who .sim { background: var(--gold-fill); color: #12301F; }
+.who .loc { background: var(--accent-fill); color: #fff; }
+
+.placeholder { border: 2px dashed var(--line); border-radius: 14px; min-height: 200px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); font-family: var(--mono); font-size: 14px; background: var(--surface); }
+.runart { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.runart img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+
+footer { padding-block: 56px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center; }
+
+@media (max-width: 900px) {
+  .grid-3, .catalog, .clubs { grid-template-columns: minmax(0, 1fr); }
+  .grid-4, .golfers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split, .grid-2, .lessons { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .statrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rules li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .flow .arrow { transform: rotate(90deg); flex-basis: 100%; height: 26px; }
+  .flow .step { flex-basis: 100%; }
+  .topo .hub { grid-template-columns: minmax(0, 1fr); }
+  .club .role { min-height: 0; }
+  .explorer { grid-template-columns: minmax(0, 1fr); }
+  .tree .l2 { margin-left: 12px; } .tree .l3 { margin-left: 24px; } .tree .l4 { margin-left: 36px; } .tree-leaves { margin-left: 48px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 17px; }
+  section.band { padding-block: 64px; }
+  .stat .n { font-size: 32px; }
+  .commits { gap: 3px; }
+  .commits .v { display: none; }
+  .golfers, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .tree-leaves { grid-template-columns: minmax(0, 1fr); margin-left: 24px; }
+  .feed li { grid-template-columns: minmax(0, 1fr); }
+  .feed li .ev { grid-row: auto; }
+  .feed li > p { grid-column: 1; }
+  .timeline::before { left: 7px; }
+  .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-left: 28px; }
+  .timeline li::before { left: 2px; }
+  .timeline .date { text-align: left; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.quick { border: 2px solid var(--accent-fill); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); }
+.quick h4 { margin-bottom: 4px; }
+details.more { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; background: var(--surface); }
+details.more summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+details.more[open] summary { margin-bottom: 18px; }
+.answer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.acol { border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.acol ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15.5px; }
+.acol.yes .tag { background: #3F7A33; color: #fff; }
+.acol.guard .tag { background: var(--gold-fill); color: #12301F; }
+.acol.human .tag { background: var(--accent-fill); color: #fff; }
+.dark .table-wrap { background: var(--band-2); border-color: transparent; }
+.dark table.data th { color: var(--band-muted); }
+.dark table.data td { color: var(--band-body); border-color: rgba(201,220,203,0.15); }
+.dark table.data th { border-color: rgba(201,220,203,0.15); }
+.dark table.data td:first-child { color: var(--band-ink); }
+.dark .acol { background: var(--band-2); border-color: transparent; }
+.dark .rules li span { color: var(--band-body); }
+.dark .runart img { box-shadow: none; }
+.dark .placeholder { background: var(--band-2); border-color: var(--band-3); color: var(--band-muted); }
+@media (max-width: 900px) { .answer { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <div class="hero-art" role="img" aria-label="Illustrated golf green at sunset with a flag, a ball and a bunker"></div>
+  <div class="wrap">
+    <a class="homelink" href="index.html">← On the Green home</a>
+    <p class="eyebrow">How On the Green was made</p>
+    <h1>One designer, one year. Can AI assistance help a solo game?</h1>
+    <p class="punch">Indie games cut content, skip localization and avoid voiceover because they’re expensive and time-consuming. My goal was to see if AI tools and processes could close that gap without sacrificing human design intent and decision making.</p>
+    <p class="lede">On the Green is a golf roguelike made by one designer collaborating with AI agents. These agents helped write code, translate the game text into 14 languages, generate voice commentators and create some of the art. Every word in the game, every design decision and every playtest is mine. This page shows how I did it.</p>
+    <p class="herocta"><a class="btn-green" href="#course">Start reading ↓</a> <a class="skip" href="#disclosure">or skip to who did what</a></p>
+    <p class="byline">Made by a solo game designer with 20+ years in game development. Built over one year, November 2025 to December 2026.</p>
+    <div class="statrow">
+      <div class="stat"><span class="n">~25k</span><span class="l">voice clips in 15 languages</span></div>
+      <div class="stat"><span class="n">1,667</span><span class="l">English voiceover lines I wrote</span></div>
+      <div class="stat"><span class="n">300+</span><span class="l">unique holes that are played on every biome</span></div>
+      <div class="stat"><span class="n">12</span><span class="l">stories with challenging rivals and play styles</span></div>
+      <div class="stat"><span class="n">50+</span><span class="l">club cards with unique abilities and strategies</span></div>
+      <div class="stat"><span class="n">1</span><span class="l">solo developer + AI agents</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band tight" id="course">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">The course</p>
+      <h2>The Front Nine</h2>
+      <p>You can read it in order or jump to a hole. Par is the estimated reading time in minutes.</p>
+    </div>
+    <div class="card-toc" role="navigation" aria-label="Contents">
+      <table>
+        <thead><tr><th>Hole</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+        <tbody>
+          <tr><td>Section</td><td><a href="#game">The Game</a></td><td><a href="#engine">Hit a Shot</a></td><td><a href="#process">Working with AI</a></td><td><a href="#tools">Building Courses</a></td><td><a href="#sim">Find the Fun</a></td><td><a href="#voice">VO in 15 Languages</a></td><td><a href="#feature">Feature Deep Dive</a></td><td><a href="#scale">At Full Scale</a></td><td><a href="#answer">The Answer</a></td></tr>
+          <tr class="par"><td>Par</td><td>2</td><td>2</td><td>4</td><td>2</td><td>4</td><td>5</td><td>3</td><td>2</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="toc-list" aria-label="Contents">
+      <li><a href="#game"><span class="h">1</span><span class="t">The Game</span><span class="p">Par 2</span></a></li>
+      <li><a href="#engine"><span class="h">2</span><span class="t">Hit a Shot</span><span class="p">Par 2</span></a></li>
+      <li><a href="#process"><span class="h">3</span><span class="t">Working with AI</span><span class="p">Par 4</span></a></li>
+      <li><a href="#tools"><span class="h">4</span><span class="t">Building Courses</span><span class="p">Par 2</span></a></li>
+      <li><a href="#sim"><span class="h">5</span><span class="t">Find the Fun</span><span class="p">Par 4</span></a></li>
+      <li><a href="#voice"><span class="h">6</span><span class="t">VO in 15 Languages</span><span class="p">Par 5</span></a></li>
+      <li><a href="#feature"><span class="h">7</span><span class="t">Feature Deep Dive</span><span class="p">Par 3</span></a></li>
+      <li><a href="#scale"><span class="h">8</span><span class="t">At Full Scale</span><span class="p">Par 2</span></a></li>
+      <li><a href="#answer"><span class="h">9</span><span class="t">The Answer</span><span class="p">Par 2</span></a></li>
+    </ol>
+    <div class="quick">
+      <p class="eyebrow">The five-minute version</p>
+      <div class="grid-3">
+        <div><h4>Where AI helped</h4><p class="small">Agents wrote most of the code, tools and tests, and translated the game into 14 languages. AI generated the character portraits and course images based on my art direction and mockups. The commentary characters of Ed and Sandy are voices I designed with ElevenLabs. <a href="#disclosure">Who did what</a></p></div>
+        <div><h4>I approve every change</h4><p class="small">Agents plan and build, but I design, play, review and approve every change before anything is committed. <a href="#process">Working with AI</a></p></div>
+        <div><h4>Judgment stayed human</h4><p class="small">The simulator said a 36-section test hole was ready. When I playtested it myself, I could tell right away it was boring. Fun, feel, and the final call are still mine. <a href="#sim">Find the Fun</a></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight" id="disclosure" style="border-top:1px solid var(--line)">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">AI disclosure</p>
+      <h2>Who Did What</h2>
+      <p>I used AI to help make this game, and I want to share how I did it.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Area</th><th>What AI did</th><th>What people did</th></tr></thead>
+        <tbody>
+          <tr><td>Game design and rules</td><td>—</td><td>I designed all of it</td></tr>
+          <tr><td>Writing</td><td>—</td><td>I wrote every English word: stories, commentary and UI text</td></tr>
+          <tr><td>UI</td><td>—</td><td>I designed and built all of it</td></tr>
+          <tr><td>Course sections and core hole archetypes</td><td>—</td><td>I designed and tested them by hand</td></tr>
+          <tr><td>Later holes</td><td>Wrote the code for my hole-building tool</td><td>I designed the tool and its rules. Then I used it to build the holes, played them, and revised them</td></tr>
+          <tr><td>Character portraits and course images</td><td>Generated from my art direction</td><td>Art direction, iteration, selection and editing</td></tr>
+          <tr><td>Biome and course art</td><td>Some source assets from my art direction and mockups</td><td>Art direction, combining AI-generated and my own hand-made assets</td></tr>
+          <tr><td>Voices (Ed and Sandy)</td><td>Synthetic voices, made with ElevenLabs</td><td>I designed both voices and wrote every VO line</td></tr>
+          <tr><td>Translation (14 languages)</td><td>Translated and reviewed by AI agents. No native speakers wrote or reviewed the localizations.</td><td>I designed the localization pipeline. Using AI was a deliberate experiment based on years of experience localizing my games.</td></tr>
+          <tr><td>Code, tools and tests</td><td>Mostly written by AI coding agents</td><td>I reviewed and approved every change before it was committed</td></tr>
+          <tr><td>Balance</td><td>A simulator plays thousands of rounds</td><td>I designed the simulators, and used their data to help balance the game</td></tr>
+          <tr><td>Music</td><td>—</td><td>Licensed from composer <a href="https://iamlufus.com/" target="_blank" rel="noopener">Lufus</a></td></tr>
+          <tr><td>Sound effects</td><td>—</td><td>Licensed packs from Lana Studio and Harry Smethurst</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Spot a localization error? <a href="https://docs.google.com/forms/d/e/1FAIpQLSf5d-D_7_pmXPB2lq35sJ2xYYi5nMmOfXjPMBsZy5sY-BOnzA/viewform" target="_blank" rel="noopener">Report it with this short Google Form</a>. Native-speaker feedback is the one review this game hasn’t had.</p>
+  </div>
+</section>
+
+<!-- 1. THE GAME -->
+<section class="band dark" id="game">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Hole 1 · The game</p>
+      <h2>Every Club Has Its Strengths</h2>
+      <p>A hole is a row of sections: tee, fairway, rough, bunkers, water, then finally the green. Each club card has a range of distances the ball can travel based on a d6 roll and the terrain the ball lies on. No club card is simply better than another. Each one is strong from at least one lie and weaker from others, so every shot is a decision based on a club’s strength, the possible d6 outcomes, and the future shots ahead.</p>
+    </div>
+    <div class="clubs">
+      <div class="club">
+        <h4>Driver</h4>
+        <p class="role"><b>Strength:</b> Huge off the tee<br><b>Weakness:</b> Weak on any other terrain</p>
+        <table class="dtable" aria-label="Driver distances by terrain and die face">
+          <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr class="best"><th>Tee</th><td>7</td><td>8</td><td>8</td><td>8</td><td>9</td><td>9</td></tr>
+            <tr><th>Fairway</th><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td><td>4</td></tr>
+            <tr><th>Rough</th><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td></tr>
+            <tr><th>Bunker</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="club">
+        <h4>Long Iron</h4>
+        <p class="role"><b>Strength:</b> Reliable from fairway and rough<br><b>Weakness:</b> No big carry and weak in sand</p>
+        <table class="dtable" aria-label="Long Iron distances by terrain and die face">
+          <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr><th>Tee</th><td>3</td><td>3</td><td>4</td><td>4</td><td>5</td><td>5</td></tr>
+            <tr class="best"><th>Fairway</th><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+            <tr><th>Rough</th><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td><td>4</td></tr>
+            <tr><th>Bunker</th><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="club">
+        <h4>Sand Wedge</h4>
+        <p class="role"><b>Strength:</b> The best escape from a bunker<br><b>Weakness:</b> Short from everywhere else</p>
+        <table class="dtable" aria-label="Sand Wedge distances by terrain and die face">
+          <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr><th>Tee</th><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+            <tr><th>Fairway</th><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+            <tr><th>Rough</th><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td></tr>
+            <tr class="best"><th>Bunker</th><td>3</td><td>3</td><td>4</td><td>4</td><td>5</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="small muted">Real numbers from the game’s starter clubs. Columns are d6 die rolls. Values are sections traveled for each roll. The highlighted row is each club’s best lie.</p>
+    <figure class="video-fig">
+      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/iognkNpkMkE?rel=0" title="On the Green: Endless Golf trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <figcaption>The game trailer gives you an idea of how the game looks in motion before we dive under the hood.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2. ENGINE: LIVE DEMO -->
+<section class="band" id="engine">
+  <div class="wrap stack">
+    <div class="prose">
+        <p class="eyebrow">Hole 2 · Hit a shot</p>
+        <h2>Play a Hole with the Real Game Rules</h2>
+        <p>This demo uses a real par 4 hole from the game. Pick a club. The highlighted sections show where each die roll will land. Happy with your club choice? Roll the die and see where your shot lands!</p>
+    </div>
+
+    <div class="holebox dark" id="demo">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="font-size:22px">Par 4 · Hazard Recovery</h3>
+        <span class="mono small" id="score" style="color:var(--band-ink)">Strokes: 0</span>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--t-tee)"></i>Tee</span><span><i style="background:var(--t-fairway)"></i>Fairway</span><span><i style="background:var(--t-rough)"></i>Rough</span><span><i style="background:var(--t-bunker)"></i>Bunker</span><span><i style="background:var(--t-oob)"></i>Water</span><span><i style="background:var(--t-green)"></i>Green</span><span><i style="background:#12301F;border-radius:50%;box-shadow:0 0 0 2px #fff"></i>Cup</span>
+      </div>
+      <div class="strip-scroll">
+        <div class="strip" id="strip" aria-label="Hole layout"></div>
+      </div>
+      <div class="controls">
+        <div class="row" id="clubRow"><span class="lbl">Club</span></div>
+        <div class="row">
+          <button class="btn" id="rollBtn" disabled>Roll the die</button>
+          <button class="btn ghost" id="resetBtn">New ball</button>
+          <button class="btn ghost" id="simBtn" hidden>Play 1,000 holes</button>
+        </div>
+      </div>
+      <div class="readout" id="log" aria-live="polite">Pick a club to see where it can land.</div>
+      <div id="histWrap" hidden>
+        <div class="hist" id="hist"></div>
+        <p class="small muted" style="margin-top:8px" id="histNote"></p>
+      </div>
+    </div>
+    <p class="small muted">This demo uses the game’s real distance tables and water rule.</p>
+  </div>
+</section>
+
+<!-- 3. PROCESS -->
+<div class="opener" id="process">
+  <div class="art" style="background-image:url(img/bg5-alpine.jpg);background-position:center 30%"></div>
+  <div class="wrap">
+    <p class="eyebrow">Hole 3 · Deep dive</p>
+    <h2>Working with AI</h2>
+    <p>I’ve coded my own games, but I’m self-taught and have limitations. For this solo game, I changed how to spend my time and efforts. I focused on the design, playtesting, iteration, and judgment. The agents do most of the engineering, inside rules I’ve defined.</p>
+  </div>
+</div>
+
+<section class="band">
+  <div class="wrap stack">
+    <div class="split">
+      <div class="prose">
+        <p class="eyebrow">The team</p>
+        <h3>One designer and a team of agents</h3>
+        <p>I make the design calls, play every build, run the editor tools and review every change. Coding agents write most of the code, tests and audit write-ups. I use both Claude Code and OpenAI Codex to take advantage of new models when they arrive. The simulators do the playing at scale based on my direction and feedback. Translation agents handle the other 14 languages.</p>
+      </div>
+      <ul class="roles" aria-label="Who does what">
+        <li><span class="who"><span class="me">Me</span></span><p>Design calls, playtesting, running the editor tools, reviewing and approving every change</p></li>
+        <li><span class="who"><span class="agent">Coding agent</span></span><p>Code, tests, editor scripts and audit write-ups, from plain-language requests</p></li>
+        <li><span class="who"><span class="sim">Simulator</span></span><p>Plays thousands of rounds headlessly to surface balance and progression problems</p></li>
+        <li><span class="who"><span class="loc">Translation agents</span></span><p>A localizer and a reviewer per language, coordinated by one localization controller</p></li>
+      </ul>
+    </div>
+
+    <div class="prose gap-top"><h3>The iteration loop</h3><p>Agents are fast and confident. They also make assumptions and can be wrong, so every change goes through the same loop which requires my sign-off.</p></div>
+    <div class="flow" role="img" aria-label="Working loop: describe, plan, build, play, review">
+      <div class="step"><b>Describe</b><span>I write the design requirements for a feature, system, or tool that needs to be built.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Plan</b><span>The agent reads the requirements, then proposes an approach I react to.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Build</b><span>Once approved, the agent codes and tests the feature for me to review.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Play</b><span>I play the build. We iterate as needed until I’m happy with the player experience.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step hot"><b>Review</b><span>Nothing is committed to the repo until I’ve approved and signed off on the work.</span></div>
+    </div>
+    <div class="prose gap-top">
+      <h3>A deliberate pause</h3>
+      <p>June to August was quieter by design. I spent time playing the demo, running a technical review (this led to safer saves, new automated tests, and a shared game rules engine) and I planned the path to finishing the full game.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 4. TOOLS -->
+<div class="opener" id="tools">
+  <div class="art" style="background-image:url(img/biome-japan.jpg)"></div>
+  <div class="wrap">
+    <p class="eyebrow">Hole 4 · Deep dive</p>
+    <h2>Building Courses</h2>
+    <p>The full game has more than 3x the demo’s content: 300+ holes across 12 stories. This required strong tooling so one person could build, review and iterate on all this content.</p>
+  </div>
+</div>
+
+<section class="band dark">
+  <div class="wrap stack">
+    <div class="split" style="align-items:center">
+      <div class="prose">
+        <p class="eyebrow">Course Designer</p>
+        <h3>Holes are built from cards, just like the rest of the game</h3>
+        <p>Every hole is a series of three-section course cards (greens are six sections). I designed the course cards and the demo holes by hand. Then I playtested them extensively. The system was designed so changing a course card once updates every hole that uses it, which made creating the full game content efficient for a solo developer.</p>
+        <p class="small">The Course Designer includes 126 editor commands for building, checking, simulating and localizing content. I designed them, coding agents built them, and I run them.</p>
+      </div>
+      <figure><img src="img/course-designer.jpg" alt="The Course Designer window in Unity showing Circuit Park: three holes drawn as strips of section art with bunkers, water, a cart path and greens, plus Up, Down, Ping and Open buttons and a total course par of 28" style="width:100%;border-radius:12px;display:block"><figcaption>The Course Designer tool, showing Circuit Park. Each hole is a vertical strip of real section art, so length and hazards can be seen at a glance.</figcaption></figure>
+    </div>
+    <div class="split" style="align-items:center">
+      <figure><img src="img/gif-proshop.gif" alt="The Pro Shop between matches, offering club cards and single-play special cards" loading="lazy" style="width:100%;aspect-ratio:780/438;border-radius:12px;display:block;background:#081710"><figcaption>The Pro Shop between matches is built by the same system.</figcaption></figure>
+      <div class="prose">
+        <p class="eyebrow">Run Mode</p>
+        <h3>Endless runs from hand-approved holes</h3>
+        <p>Run Mode turns story content into endless seeded runs. This mode uses holes that were played and approved by hand. The run composer follows the system rules I designed to pick which holes to use and in what order. The same seed always builds the same run, so you can share a seed with a friend or replay the run.</p>
+        <p>This mode grew from 3 run types in the demo to 12 plus an Endless Tour in the full game. The mode also includes 10 new golfers and 10 new starting bags.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SIMULATION -->
+<div class="opener" id="sim">
+  <div class="art" style="background-image:url(img/biome-scotland.jpg)"></div>
+  <div class="wrap">
+    <p class="eyebrow">Hole 5 · Deep dive</p>
+    <h2>Find the Fun: Simulation and Balance</h2>
+    <p>A human can’t playtest every combination of bag, golfer and hole. I worked with agents to build simulators that play the game modes headlessly, from single shots and holes to complete story runs and simulations of player progress through dozens of runs.</p>
+  </div>
+</div>
+
+<section class="band tight">
+  <div class="wrap">
+    <div class="prose">
+      <p class="eyebrow">What the simulator does</p>
+      <p>It plays thousands of rounds with the same rules engine as the game, against different rivals, with different pro shop purchases and match outcomes. The simulations run on fixed seeds so two versions of a design can be compared on identical luck and rolls, so I can see where players get stuck, overpay or win too easily.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Case study · Hole building</p>
+      <h3>The simulator said “it’s working.” Playing it said it was “boring.”</h3>
+      <p>The full game needed about three times the holes. I had designed the course sections and the early holes by hand, and playing them gave me a set of rules for what makes a good hole. This pilot turned those rules into a tool.</p>
+    </div>
+
+    <div class="flow" role="img" aria-label="Hole pilot process: generate candidates, audit, play, revise">
+      <div class="step"><b>Generate</b><span>Candidate holes from my templates that live in a prototype folder.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Audit</b><span>Test with the same 5 bags and seeds for every hole, plus 3 approved holes as controls.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Play</b><span>Eight shortlisted holes are human playtested in an isolated sandbox to determine quality.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step hot"><b>Revise</b><span>Each hole is given a verdict (approve, reject, or revise) which determines next steps.</span></div>
+    </div>
+
+    <div class="prose">
+      <h4>Example: 24 candidates, zero errors</h4>
+      <p class="small">The simulator tested 24 candidate holes with varied lengths (18 to 48 sections) and launcher combinations: hills, cart paths and rocks that bounce the ball along. A 270-trial audit found no errors, every hole was completable, and none trapped the player. But an audit can only say a hole can be completed and how many strokes it takes. It can’t say whether those strokes are fun.</p>
+    </div>
+
+    <div class="prose gap-top">
+      <h4>Playtest: A human plays the candidate holes</h4>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Candidates</th><th>Testing</th><th>Verdict</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>HP02, HP03, HP04</td><td>Extra length</td><td><span class="verdict rev">Revise</span></td><td>Interesting as an experiment, but long stretches of fairway are boring.</td></tr>
+          <tr><td>HP10, HP13, HP14</td><td>Mixed launchers</td><td><span class="verdict ok">Shortlist</span></td><td>Launcher combinations were fun as reusable pieces rather than whole holes.</td></tr>
+          <tr><td>HP24</td><td>Wider green</td><td><span class="verdict rev">Revise</span></td><td>Its purpose was unclear and it felt generic.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split gap-top">
+      <div class="prose">
+        <h4>Lesson: Build from parts, not holes</h4>
+        <p class="small">The follow-up pilot turned the fun bits into 12 reusable <b>launcher course card components</b>. They are shared, not copied, so editing one updates every test hole that uses them. Three longer holes (30, 36 and 42 sections) are created in distinct phases from them, with never more than five fairway sections in a row and no more than two water sections in a row.</p>
+      </div>
+      <div class="panel" style="gap:12px;--surface:var(--band-2)">
+        <p class="small muted">Example components (each block is 1 section, 3 sections is a course card)</p>
+        <div class="comp"><span class="mono small">LC03 · hill, path, rock</span><div class="mini-strip"><i class="tH">H</i><i class="tP">P</i><i class="tK">K</i></div></div>
+        <div class="comp"><span class="mono small">LC05 · hill to a path landing</span><div class="mini-strip"><i class="tH">H</i><i class="tF">F</i><i class="tF">F</i><i class="gap"></i><i class="tF">F</i><i class="tP">P</i><i class="tF">F</i></div></div>
+        <div class="comp"><span class="mono small">LC10 · path, one water, hill</span><div class="mini-strip"><i class="tP">P</i><i class="tW">W</i><i class="tF">F</i><i class="gap"></i><i class="tF">F</i><i class="tH">H</i><i class="tF">F</i></div></div>
+        <div class="comp"><span class="mono small">LC09 · launcher pair before sand</span><div class="mini-strip"><i class="tH">H</i><i class="tP">P</i><i class="tF">F</i><i class="gap"></i><i class="tF">F</i><i class="tB">B</i><i class="tF">F</i></div></div>
+        <p class="small muted">H = Hill · P = Cart path · K = Rock · W = Water · B = Bunker · F = Fairway</p>
+      </div>
+    </div>
+
+    <figure style="max-width:780px"><img src="img/gif-launchers.gif" alt="A ball bouncing along a forest hole with tree-lined mounds and arrow signs marking launchers, while the player holds a hand of club cards" loading="lazy" style="width:100%;aspect-ratio:780/438;border-radius:12px;display:block;background:#081710"><figcaption>Launchers in play. The arrows show which way a launcher can send the ball.</figcaption></figure>
+
+    <div class="prose gap-top"><p class="eyebrow">Lessons</p></div>
+    <div class="lessons">
+      <div class="lesson"><h4>The simulator tests results. Humans test fun</h4><p class="small">Zero errors in 270 trials told me a lot, but they couldn’t tell me if a 36-section hole was enjoyable. Playing it did.</p></div>
+      <div class="lesson"><h4>Length isn’t difficulty</h4><p class="small">Adding sections added strokes, not meaningful decisions. Long holes need distinct phases that give players different challenges as the hole progresses. Several holes built this way are in the full game.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. VOICE -->
+<div class="opener" id="voice">
+  <div class="art" style="background-image:url(img/biome-tropical.jpg)"></div>
+  <div class="wrap">
+    <p class="eyebrow">Hole 6 · Deep dive</p>
+    <h2>Voiceover in 15 Languages</h2>
+    <p>The game was designed to play like a live TV golf match with 2 commentators who react to the match. I wrote 1,667 English lines, localized and voice-generated in 15 languages, totaling about 25,000 audio clips. This wouldn’t have been possible for a solo dev to pull off without AI-assisted workflows.</p>
+  </div>
+</div>
+<section class="band tight">
+  <div class="wrap">
+    <div class="panel" style="border-left:4px solid var(--accent-fill)"><h4>Where the voices come from</h4><p class="small">Proper golf announcer Sir Edward Hawthorne (Ed) and former Australian professional golfer Sandy Bunkers share the commentary booth for every match. I designed their synthetic voices with ElevenLabs’ voice tools to match the character attributes I had in mind. I wrote the English lines and the same voices are used to generate all 15 languages. In addition to using ElevenLabs to generate the 25,000 voice files, I also used Make.com to manage the automation from my voice commentary spreadsheet to ElevenLabs and then to Google Drive, so every clip is generated and named without manual steps, which saves time but also minimizes mistakes.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Part 1 · The commentary system</p>
+      <h3>Two commentators who know what’s at stake</h3>
+      <p>Ed and Sandy call every match. They each have a pool of 800+ lines per language. There are 17 game event types that are used to decide when commentators should react and what they should say.</p>
+    </div>
+    <div class="flow" role="img" aria-label="Commentary pipeline from game event to spoken line">
+      <div class="step"><b>Event</b><span>New match event: a strong tee shot, an unfortunate bunker lie, a long putt for birdie.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Pressure</b><span>The context builder scores the moment from 0 to 1 and picks a pressure tier.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Speak?</b><span>Decide whether a commentator speaks, based on chance and match pressure.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Filter</b><span>Each line is tied to an event type and whether it’s a leading or following line.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Pick</b><span>Weighted randomness combined with cooldowns to reduce repetition.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step hot"><b>Reply</b><span>Follow lines are played by the other character to mimic booth chatter.</span></div>
+    </div>
+
+    <div class="split gap-top">
+      <div class="prose">
+        <h4>Try the pressure meter</h4>
+        <p class="small">This is the game’s pressure formula and chance of a character speaking, using the values from the game’s settings asset. As the player gets closer to the final hole and the match pressure rises, Ed and Sandy get chattier.</p>
+        <p class="small">Fast common events like picking a club only happen about 20% of the time. Slower, more meaningful events like teeing off from a new hole happen more often. The pressure of the match scales those chances up or down. Cooldowns can stop any line or voice from repeating too soon.</p>
+      </div>
+      <div class="holebox dark meter" id="meter">
+        <label>Match Event
+          <select id="mEvent">
+            <option value="fast:0">Club selected (fast)</option>
+            <option value="fast:0" >Shot hit (fast)</option>
+            <option value="med:0">Ball lands in a bunker (medium)</option>
+            <option value="med:0.1">Hole result (medium)</option>
+            <option value="med:0.12">Leaderboard position changes (medium)</option>
+            <option value="slow:0" selected>Hole start (slow)</option>
+          </select>
+        </label>
+        <label>Hole Number <span class="mono" id="mHoleOut">5 of 9</span>
+          <input type="range" id="mHole" min="1" max="9" value="5">
+        </label>
+        <label>Player Standing in the Match
+          <select id="mStand">
+            <option value="0.12">Leading</option>
+            <option value="0.2">Tied for the lead</option>
+            <option value="0.18">1 stroke behind</option>
+            <option value="0.1" selected>2–3 strokes behind</option>
+            <option value="0">Well back</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="mRisky"> Last shot was risky or went in the water</label>
+        <div class="gauge-title">Pressure Meter</div>
+        <div class="gauge" aria-hidden="true"><div class="needle" id="mNeedle"></div></div>
+        <div class="gauge-labels" aria-hidden="true"><span>Calm</span><span>Interested</span><span>Tense</span><span>Clutch</span></div>
+        <div class="bigread" aria-live="polite">
+          <div><span class="n" id="mScore">0.00</span><span class="l">pressure score</span></div>
+          <div><span class="n" id="mTier">Calm</span><span class="l">tier</span></div>
+          <div><span class="n" id="mChance">0%</span><span class="l">chance a commentator speaks</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prose gap-top">
+      <h4>What the player hears</h4>
+      <p class="small"><span class="spk ed">Ed</span>is the formal play-by-play voice and <span class="spk sandy">Sandy</span>is the color commentator. In the examples below, the same 2 commentators experience the same match events at different holes and player standings in the match. The results are illustrative, since each event type has line variations. Follow-ups are separate lines that answer a lead line by tag, which is how the two can interact with each other without anyone scripting a conversation.</p>
+    </div>
+    <div class="grid-2">
+      <div class="feed">
+        <div class="feed-head"><b>Hole 2 of 9: Leading by 2</b><span class="tierpill calm">Calm</span></div>
+        <ol>
+          <li><span class="ev">Hole start</span><p><span class="spk ed">Ed</span>A comfortable position for the moment.</p><p class="fu"><span class="spk sandy">Sandy</span>Yeah, no rush.</p></li>
+          <li class="quiet"><span class="ev">Club selected</span><p>silence</p></li>
+          <li class="quiet"><span class="ev">Shot hit</span><p>silence</p></li>
+          <li><span class="ev">Lands in a bunker</span><p><span class="spk sandy">Sandy</span>Bit of trouble there.</p></li>
+          <li class="quiet"><span class="ev">Club selected · shot hit</span><p>silence</p></li>
+          <li class="quiet"><span class="ev">Lands on the green</span><p>silence</p></li>
+          <li><span class="ev">Ball in hole</span><p><span class="spk ed">Ed</span>That finds the cup.</p></li>
+          <li class="quiet"><span class="ev">Hole result</span><p>silence</p></li>
+        </ol>
+      </div>
+      <div class="feed hot">
+        <div class="feed-head"><b>Hole 9 of 9: 1 Stroke Behind</b><span class="tierpill clutch">Clutch</span></div>
+        <ol>
+          <li><span class="ev">Hole start</span><p><span class="spk ed">Ed</span>A pivotal moment, trailing the lead.</p><p class="fu"><span class="spk sandy">Sandy</span>No holding back.</p></li>
+          <li><span class="ev">Clutch moment</span><p><span class="spk ed">Ed</span>The pressure could scarcely be greater.</p><p class="fu"><span class="spk sandy">Sandy</span>You’re sounding nervous, Edward.</p></li>
+          <li><span class="ev">Club selected</span><p><span class="spk ed">Ed</span>A bold choice.</p></li>
+          <li><span class="ev">Shot hit</span><p><span class="spk sandy">Sandy</span>They’ve absolutely flushed that.</p></li>
+          <li><span class="ev">Lands on the green</span><p><span class="spk ed">Ed</span>Safely aboard.</p></li>
+          <li><span class="ev">Ball in hole</span><p><span class="spk sandy">Sandy</span>Straight in the jar.</p><p class="fu"><span class="spk ed">Ed</span>Executed to perfection.</p></li>
+          <li><span class="ev">Leaderboard changes</span><p><span class="spk sandy">Sandy</span>Well, that changes things.</p></li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="band" style="border-top:1px solid var(--line)">
+  <div class="wrap stack">
+    <div class="prose">
+        <p class="eyebrow">Part 2 · Localization</p>
+        <h3>Translated and reviewed by AI, by design</h3>
+        <p>The game’s English lines live in Unity. The other 14 language translations are drafted by an AI agent and judged by another agent.</p>
+        <p>The translations went into the game without a native speaker reviewing them. That was the experiment. If you speak one of these languages, I’d love to hear your thoughts on how it reads and sounds: <a href="https://docs.google.com/forms/d/e/1FAIpQLSf5d-D_7_pmXPB2lq35sJ2xYYi5nMmOfXjPMBsZy5sY-BOnzA/viewform" target="_blank" rel="noopener">send a translation note</a>.</p>
+    </div>
+    
+    <div class="prose gap-top">
+      <p class="eyebrow">The agent team</p>
+      <h3>1 Controller, 28 Workers, and a Ledger between them</h3>
+      <p>Each of the 14 languages gets its own Localizer and Reviewer, each with its own agent session. The Controller never translates as its job is to manage the process. It prepares assignments, routes work to the appropriate agents, and records results in the Ledger. Revisions go back to the same Localizer and Reviewer pairs, so a language stays consistent with its names and voice from batch to batch.</p>
+    </div>
+    <div class="topo" role="img" aria-label="A controller agent coordinates 14 language pairs, each with a localizer and a reviewer, recording state in a ledger">
+      <div class="hub">
+        <div class="box side"><b>Ledger</b><span>A permanent record of every assignment and result. The Controller logs all work here, so nothing depends on a chat’s memory.</span></div>
+        <div class="radial" id="radial">
+          <svg class="spokes" id="spokes" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          <div class="core"><b>Controller</b><span>1 agent · routes, records, publishes · never translates</span></div>
+        </div>
+        <div class="box side"><b>Policy</b><span>A style guide for each language: tone, names and terms. If it changes, affected lines go back for review.</span></div>
+      </div>
+      <div class="row small muted" style="gap:14px;justify-content:center"><span><span class="dot l">L</span> Localizer translates</span><span><span class="dot r">R</span> Reviewer judges but can’t edit</span></div>
+      <div class="states" aria-label="Assignment states">
+        <span class="s">pending</span><span class="to">→</span><span class="s">submitted</span><span class="to">→</span><span class="s warn">changes requested</span><span class="to">→</span><span class="s">resubmitted</span><span class="to">→</span><span class="s good">approved</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Part 3 · Voice files</p>
+      <h3>Pair localized audio by filename then check it by listening</h3>
+      <p>Each localized audio clip has a suffix appended to its English clip name: <code>_JP</code>, <code>_FR</code>, <code>_PTBR</code> and so on. The importer pairs audio to subtitles using that name. Before a language is imported, a speech-to-text pass is done to make sure each clip matches its own subtitle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FEATURE -->
+<div class="opener" id="feature">
+  <div class="art" style="background-image:url(img/bg9-australia.jpg)"></div>
+  <div class="wrap">
+    <p class="eyebrow">Hole 7 · Deep dive</p>
+    <h2>Feature Deep Dive: Golfer Abilities</h2>
+    <p>The process for one Run Mode feature, from first audit to localized demo build in 3 weeks.</p>
+  </div>
+</div>
+
+<section class="band">
+  <div class="wrap stack">
+    <div class="split">
+      <div class="prose">
+        <p class="eyebrow">The feature</p>
+        <h3>Pick a golfer, get a play style</h3>
+        <p>The player can choose a golfer when setting up a run in Run Mode. Each golfer has a single ability that impacts the game rules in at least one way (which clubs you lean on, what you buy in the Pro Shop, how much of your hand you can hold). Two golfers are available from the start, and others unlock as part of a collection mechanic.</p>
+      </div>
+      <div class="golfers golfers-2">
+        <div class="gcard"><span class="tag">Start</span><b>Brock the Bomber</b><span>Regular Drivers and Woods always go one section further</span></div>
+        <div class="gcard"><span class="tag">Start</span><b>Pinpoint Pete</b><span>Regular Irons and Hybrids never roll a 1 on the d6</span></div>
+        <div class="gcard"><span class="tag lock">Unlock</span><b>Tina the Strategist</b><span>+1 card in the opening hand and +1 to the hand limit</span></div>
+        <div class="gcard"><span class="tag lock">Unlock</span><b>Penny the Bargain Hunter</b><span>Regular Drivers and Woods are 25% off in the Pro Shop</span></div>
+      </div>
+    </div>
+    <div class="prose gap-top"><h3>3-week process</h3><p class="small">(The tags show who did the work during each step)</p></div>
+    <ol class="timeline">
+      <li><span class="date">19 Oct</span><div class="what"><div class="who"><span class="sim">Simulator</span><span class="agent">Coding agent</span></div><h4>First audit</h4><p>The simulator tests 4 early golfer ability ideas before any UI exists.</p></div></li>
+            <li class="key"><span class="date">21 Oct</span><div class="what"><div class="who"><span class="sim">Simulator</span><span class="me">Me</span></div><h4>Second audit followed by human tests</h4><p>After revisions, another simulator pass. Then I playtest them by hand.</p></div></li>
+                  <li><span class="date">2 Nov</span><div class="what"><div class="who"><span class="me">Me</span><span class="agent">Coding agent</span></div><h4>Abilities narrow and unlocking is added</h4><p>Each ability is tied to the clubs it suits. For the demo version, 2 golfers start unlocked and 2 are earned.</p></div></li>
+            <li class="key"><span class="date">8 Nov</span><div class="what"><div class="who"><span class="loc">Translation agents</span><span class="me">Me</span></div><h4>Name them, localize them, and ship it!</h4><p>The golfers get names and personalities. Then they get localized into all 15 languages.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Inside the timeline · the audits</p>
+      <h3>The audit was leaning to “buffing economy”</h3>
+      <p>The first version of abilities applied to every regular club: +1 distance, rolls of 2–6, +1 hand size, or 20% off in the shop. Before any UI existed, the Golfer Ability Audit ran each golfer ability concept, plus a no-ability baseline over 10 seeds.</p>
+    </div>
+    <div class="split">
+      <figure>
+        <div class="bars" role="img" aria-label="Runs completed out of 10, Amateur Golf Tour, 21 October 2026: no ability 3, Brock 3, Pete 4, Tina 5, Penny 1">
+          <div class="bar"><span class="name">No ability</span><span class="track"><span class="fill" style="width:30%"></span></span><span class="v">3/10</span></div>
+          <div class="bar"><span class="name">Brock (distance)</span><span class="track"><span class="fill" style="width:30%"></span></span><span class="v">3/10</span></div>
+          <div class="bar"><span class="name">Pete (precision)</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="v">4/10</span></div>
+          <div class="bar"><span class="name">Tina (choice)</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="v">5/10</span></div>
+          <div class="bar"><span class="name">Penny (economy)</span><span class="track"><span class="fill" style="width:10%;background:var(--band-accent)"></span></span><span class="v">1/10</span></div>
+        </div>
+        <figcaption>Runs completed out of ten for run “Amateur Golf Tour”</figcaption>
+      </figure>
+      <div class="prose">
+        <p>Penny’s discount looks broken. Tina’s extra card looks strong. The previous audit said the opposite about Tina.</p>
+        <p>10 runs is a quick pass, but it is not definitive proof. The audit ended up raising more questions than it answered.</p>
+      </div>
+    </div>
+
+    <div class="prose gap-top">
+      <h3>Conclusion: Change the scope of the golfer abilities, not the numbers</h3>
+      <p>No ability numbers were buffed or nerfed because of completion rates. Instead, each ability was narrowed to the clubs it suits, so it reads as a play style and pairs naturally with a starting bag. Choice and Economy became rewards you unlock by playing. </p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Golfer</th><th>First version</th><th>Shipped 8 November</th></tr></thead>
+        <tbody>
+          <tr><td>Brock the Bomber</td><td>+1 distance on all regular clubs</td><td>+1 distance, regular Drivers and Woods</td></tr>
+          <tr><td>Pinpoint Pete</td><td>Rolls 2–6 on all regular clubs</td><td>Rolls 2–6, regular Irons and Hybrids</td></tr>
+          <tr><td>Tina the Strategist</td><td colspan="2">+1 opening hand and max hand size (unchanged)</td></tr>
+          <tr><td>Penny the Bargain Hunter</td><td>20% off all regular clubs</td><td>25% off regular Drivers and Woods</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="border-left:4px solid var(--band-accent)">
+      <p class="eyebrow" style="font-size:12px">Epilogue</p>
+      <h4>Expand the system from 4 golfers in the demo to 10 golfers in the full version</h4>
+      <p class="small">For the full game, the 4 demo golfers became the controls for 6 more, alongside 6 new starting golf bags. I used the same method, just a bigger matrix. Every golfer ability and golf club bag pairing on all 12 run types using identical seeds. This gave me the data to determine what unlocks when.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. AT FULL SCALE -->
+<section class="band dark" id="scale">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Hole 8 · At full scale</p>
+      <h2>Then I Tried It at 3x the Size</h2>
+      <p class="lede">These systems only matter if they survive growth. Growing the demo into the full game included 9 new stories and 9 new run types.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th>Demo</th><th>Full game</th></tr></thead>
+        <tbody>
+          <tr><td>Stories</td><td>3</td><td>12</td></tr>
+          <tr><td>Unique holes</td><td>96</td><td>300+</td></tr>
+          <tr><td>Run Mode</td><td>3 run types, 4 golfer abilities, 4 golf bags</td><td>12 run types + Endless Tour, 10 golfer abilities, 10 golf bags</td></tr>
+          <tr><td>Voiced lines per language</td><td>~1,350</td><td>1,667</td></tr>
+          <tr><td>Voice clips, 15 languages</td><td>~20,000</td><td>~25,000</td></tr>
+          <tr><td>Steam achievements</td><td>None</td><td>Every story and run type, plus milestones</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="border-left:4px solid var(--band-accent)">
+      <p class="eyebrow" style="font-size:12px">The finding</p>
+      <h3>Building the game sped up. Judging the game experience didn’t.</h3>
+      <p class="small">Each new story began as my written plan with a premise, chapters, rivals, venues and text. At demo scale, building was the bottleneck. At full scale, agents could turn a plan into a playable draft quickly. My time was spent on judgment: balancing rivals, playtesting every story, and ensuring a challenging yet fun game experience. Is this rival fair? Is this hole fun? Does this story pace well? The tools that mattered most were the ones that helped me judge quickly.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- 10. THE ANSWER -->
+<section class="band" id="answer">
+  <div class="wrap stack">
+    <div class="prose">
+      <p class="eyebrow">Hole 9 · The answer</p>
+      <h2>So, Can AI Assistance Help a Solo Game?</h2>
+      <p class="lede">Yes, further than I expected. The three things indie games usually cut (content, localization and voiceover) are all in On the Green: Endless Golf, and the design decisions stayed with me.</p>
+    </div>
+    <div class="answer">
+      <div class="acol yes"><span class="tag">Where AI closed the gap</span>
+        <ul>
+          <li>Content: A full game with 12 stories, 12 run types, an Endless Tour, and 300+ holes</li>
+          <li>Localization: 14 languages, translated and reviewed by a team of AI agents</li>
+          <li>Voiceover: 2 commentators voicing the 1,667 lines I wrote, then generated in 15 languages</li>
+          <li>Engineering: ~87,000 lines of C#, 126 editor tools and 649 tests</li>
+          <li>Art: Character portraits, course images and some biome art, from my art direction and mockups</li>
+          <li>Testing at Scale: Simulators that play thousands of rounds</li>
+        </ul></div>
+      <div class="acol human"><span class="tag">Stayed human</span>
+        <ul>
+          <li>Every word in the game</li>
+          <li>Judging if the game is fun and challenging</li>
+          <li>Every design decision</li>
+          <li>Determining which holes ship</li>
+          <li>Deciding how it sounds</li>
+          <li>What ships and when</li>
+        </ul></div>
+      <div class="acol guard"><span class="tag">Still open</span>
+        <ul>
+          <li>No native speaker has reviewed the translations yet</li>
+          <li>AI can tell me a hole works, not whether it’s fun (and that’s fine with me)</li>
+          <li>Reviewing the work the agent does is real work, every day</li>
+        </ul></div>
+    </div>
+    <p>The trade isn’t free. I swapped writing code slowly for describing, reviewing, playing and writing rules down. That’s still real work, and being able to read the code helps me review it. Most of my time is spent on design and the player experience, which was the goal from the beginning.</p>
+
+    <div class="prose gap-top"><p class="eyebrow">If you try this</p><h3>What I’d tell another designer</h3></div>
+    <ul class="rules">
+      <li><b>Don’t delegate the design</b><span>Agents can turn a good brief into a playable draft fast. But they can also turn a half-baked idea into a convoluted mess. Deciding what feature to make and how it should work is still your job. Writing clear requirements is where this happens, so don’t skip it.</span></li>
+      <li><b>Play everything</b><span>The simulator told me a 36-section hole was ready to ship. I played it and it was boring. Numbers tell you whether something works. The only way to find out if it’s fun is to play it.</span></li>
+      <li><b>Build small pieces you can reuse</b><span>The holes that worked came from small pieces I could mix and match, not from asking for whole holes. Small parts are easier to judge, easier to fix, and easier to reuse.</span></li>
+    </ul>
+
+    <div class="prose">
+      <h3>Play it yourself</h3>
+      <p>On the Green: Endless Golf is on Steam. One designer, a team of agents, and every call that mattered made by a human.</p>
+      <p><b>Wishlist or Buy On the Green on Steam:</b> <a href="https://store.steampowered.com/app/4750590/?utm_source=website&amp;utm_medium=making-of" target="_blank" rel="noopener">store.steampowered.com/app/4750590 ↗</a></p>
+    </div>
+  </div>
+</section>
+
+<footer class="dark">
+  <div class="wrap">
+    <p style="font-family:var(--display);font-size:22px;color:var(--band-ink)">On the Green: Endless Golf</p>
+    <p><a href="index.html">← Back to the On the Green home page</a></p>
+    <p style="font-size:14px"><a href="privacy-policy/index.html">Privacy policy</a> · <a href="#" data-consent-open>Cookie settings</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---------- Hole 2: live shot demo ----------
+  // Par4-Test-HazardRecovery-4, decoded from its course cards. OOB = water.
+  var SECTIONS = ['Tee','Fairway','Bunker','Bunker','Rough','Fairway','Fairway','OOB','Fairway','Bunker','Green','Green','Green','Green','Bunker'];
+  var CARD_STARTS = [3, 6, 9];
+  var CUP = 12, CUP_RANGE = 10, PAR = 4;
+  var T = { Tee: 0, Fairway: 1, Rough: 2, Bunker: 3, Green: 4 };
+  // Starter ("Basic") clubs: rows Tee, Fairway, Rough, Bunker, Green; columns die faces 1-6.
+  var CLUBS = [
+    { id: 'Driver', name: 'Driver', d: [[7,8,8,8,9,9],[2,2,3,3,4,4],[1,1,1,1,2,2],[1,1,1,1,1,2],[0,0,0,0,0,0]] },
+    { id: 'Wood', name: 'Wood', d: [[5,6,6,6,7,7],[5,6,6,6,7,7],[1,1,1,2,2,2],[1,1,1,1,2,2],[0,0,0,0,0,0]] },
+    { id: 'IronLong', name: 'Long Iron', d: [[3,3,4,4,5,5],[4,4,5,5,5,5],[2,2,3,3,4,4],[1,1,1,2,2,2],[0,0,0,0,0,0]] },
+    { id: 'IronShort', name: 'Short Iron', d: [[2,2,2,3,3,3],[2,2,3,3,4,4],[1,2,2,2,2,3],[1,1,1,2,2,2],[0,0,0,0,0,0]] },
+    { id: 'PW', name: 'Pitching Wedge', d: [[1,1,1,2,2,2],[1,2,2,2,2,2],[3,3,3,3,4,4],[1,1,2,2,3,3],[0,0,0,0,0,0]] },
+    { id: 'SW', name: 'Sand Wedge', d: [[1,1,1,2,2,2],[1,1,1,2,2,2],[2,2,2,3,3,3],[3,3,4,4,5,5],[0,0,0,0,0,0]] },
+    { id: 'Putter', name: 'Putter', putter: true, d: [[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[1,1,1,1,2,2]] }
+  ];
+  var N = SECTIONS.length;
+  var state = { ball: 0, strokes: 0, done: false, club: null, who: 'player' };
+
+  function terrainAt(i) { return SECTIONS[i]; }
+  function legal(club, ball) {
+    var onGreen = terrainAt(ball) === 'Green';
+    return onGreen ? !!club.putter : !club.putter;
+  }
+  // Mirrors HeadlessHoleState.ComputeTargetIndex
+  function target(club, ball, roll) {
+    var dist = club.d[T[terrainAt(ball)]][roll - 1];
+    if (Math.abs(ball - CUP) <= Math.max(1, CUP_RANGE)) {
+      var dir = ball < CUP ? 1 : -1;
+      return Math.min(N - 1, Math.max(0, ball + dir * dist));
+    }
+    return Math.min(N - 1, ball + dist);
+  }
+  // Mirrors ResolveSwingToTarget (no launchers)
+  function resolve(s, club, roll) {
+    var t = target(club, s.ball, roll), out = { from: s.ball, raw: t, oob: false, holed: false };
+    s.strokes++;
+    if (terrainAt(t) === 'OOB') {
+      out.oob = true; s.strokes++;
+      var i = t - 1; while (i > 0 && terrainAt(i) === 'OOB') i--;
+      s.ball = i;
+    } else {
+      s.ball = t;
+      if (t === CUP) { s.done = true; out.holed = true; }
+    }
+    out.to = s.ball;
+    return out;
+  }
+  function rollsMap(club, ball) {
+    var m = {};
+    for (var r = 1; r <= 6; r++) { var t = target(club, ball, r); (m[t] = m[t] || []).push(r); }
+    return m;
+  }
+
+  var strip = document.getElementById('strip');
+  var clubRow = document.getElementById('clubRow');
+  var rollBtn = document.getElementById('rollBtn');
+  var simBtn = document.getElementById('simBtn');
+  var log = document.getElementById('log');
+  var code = document.getElementById('code');
+  var scoreEl = document.getElementById('score');
+  var histWrap = document.getElementById('histWrap');
+
+  var CODE = {
+    player: '<span class="c">// GameManager: the live match wraps its own sections</span>\n<span class="k">var</span> engine = CreatePlayerShotEngine(...);\nShotOutcome outcome =\n    engine.ResolveShot(club, dieRoll, _playerShotRng);\n<span class="c">// presentation only: animate the outcome</span>',
+    ai: '<span class="c">// OpponentShotPlanner: try every club and face on a copy</span>\n<span class="k">for</span> (<span class="k">int</span> roll = 1; roll &lt;= 6; roll++)\n{\n    <span class="k">var</span> clone = state.holeState.Clone();\n    <span class="k">var</span> outcome = clone.ResolveShot(club, roll, rng);\n    <span class="c">// score distance to cup, hazards, risk...</span>\n}',
+    sim: '<span class="c">// Simulator: thousands of holes, no rendering</span>\n<span class="k">var</span> clone = state.Clone();\nclone.PlayCard(candidate, rng);  <span class="c">// calls ResolveShot</span>\nSimulateToHoleEnd(clone, rng);\ntotal += ShotEvaluation.EvaluateMatchState(clone, ...);'
+  };
+
+  function render(previewMap, lastHit) {
+    strip.innerHTML = '';
+    for (var i = 0; i < N; i++) {
+      var c = document.createElement('div');
+      c.className = 'cell' + (CARD_STARTS.indexOf(i) >= 0 ? ' cardstart' : '');
+      c.dataset.t = SECTIONS[i];
+      c.textContent = i;
+      c.setAttribute('aria-label', 'Section ' + i + ': ' + (SECTIONS[i] === 'OOB' ? 'water' : SECTIONS[i]));
+      if (i === CUP) { var cup = document.createElement('span'); cup.className = 'cup'; c.appendChild(cup); }
+      if (i === state.ball) { var b = document.createElement('span'); b.className = 'ball'; c.appendChild(b); }
+      if (previewMap && previewMap[i]) {
+        c.classList.add('reach');
+        var h = document.createElement('span'); h.className = 'hit';
+        h.textContent = previewMap[i].join(','); c.appendChild(h);
+      }
+      strip.appendChild(c);
+    }
+    scoreEl.textContent = 'Strokes: ' + state.strokes + (state.done ? '  ·  ' + scoreName(state.strokes) : '');
+  }
+  function scoreName(s) {
+    var d = s - PAR;
+    return ({ '-3': 'Albatross', '-2': 'Eagle', '-1': 'Birdie', '0': 'Par', '1': 'Bogey', '2': 'Double bogey' })[d] || (d > 0 ? '+' + d : String(d));
+  }
+  function buildClubs() {
+    clubRow.querySelectorAll('.chip').forEach(function (n) { n.remove(); });
+    CLUBS.forEach(function (club) {
+      var b = document.createElement('button');
+      b.className = 'chip'; b.type = 'button'; b.textContent = club.name;
+      b.disabled = state.done || !legal(club, state.ball) || state.who === 'sim';
+      b.setAttribute('aria-pressed', state.club === club ? 'true' : 'false');
+      b.addEventListener('click', function () { selectClub(club); });
+      clubRow.appendChild(b);
+    });
+  }
+  function selectClub(club) {
+    state.club = club;
+    var m = rollsMap(club, state.ball);
+    buildClubs(); render(m);
+    rollBtn.disabled = false;
+    var lines = Object.keys(m).map(function (k) {
+      var t = SECTIONS[k] === 'OOB' ? 'water' : SECTIONS[k].toLowerCase();
+      return 'face ' + m[k].join('/') + ' → ' + k + ' (' + t + (Number(k) === CUP ? ', cup!' : '') + ')';
+    });
+    log.innerHTML = (state.who === 'ai' ? '<b>The AI sees:</b> ' : '<b>' + club.name + ' from the ' + (SECTIONS[state.ball] || '').toLowerCase() + ':</b> ') + lines.join(' · ');
+  }
+  function roll() {
+    if (!state.club || state.done) return;
+    var r = 1 + Math.floor(Math.random() * 6);
+    var club = state.club;
+    var o = resolve(state, club, r);
+    state.club = null; rollBtn.disabled = true;
+    var msg = '<b>Rolled ' + r + '.</b> ' + club.name + ' → section ' + o.raw + '. ';
+    if (o.oob) msg += '<span class="bad">Water! +1 penalty, dropped at section ' + o.to + '.</span>';
+    else if (o.holed) msg += '<span class="ok">In the cup! ' + scoreName(state.strokes) + ' in ' + state.strokes + '.</span>';
+    else msg += 'Ball on the ' + SECTIONS[o.to].toLowerCase() + (o.to > CUP ? ', past the cup. Next shot aims back.' : '.');
+    if (!o.holed && state.strokes >= 10) { state.done = true; msg += ' Picked up after 10 strokes.'; }
+    log.innerHTML = msg;
+    buildClubs(); render();
+  }
+  function reset() {
+    state.ball = 0; state.strokes = 0; state.done = false; state.club = null;
+    rollBtn.disabled = true; buildClubs(); render();
+    log.textContent = state.who === 'sim' ? 'The simulator plays whole holes. Press Play 1,000 holes.' : 'Pick a club to see where it can land.';
+  }
+  // Simple one-step greedy policy for the simulator view (illustrative, not the game's planner).
+  function value(s) { var d = Math.abs(s - CUP); var t = SECTIONS[s]; return -d - (t === 'Bunker' ? 1.2 : t === 'Rough' ? 0.6 : 0) + (t === 'Green' ? 0.8 : 0) + (s === CUP ? 3 : 0); }
+  function greedyClub(ball) {
+    var best = null, bestV = -1e9;
+    CLUBS.forEach(function (club) {
+      if (!legal(club, ball)) return;
+      var v = 0;
+      for (var r = 1; r <= 6; r++) {
+        var t = target(club, ball, r);
+        if (SECTIONS[t] === 'OOB') { var i = t - 1; while (i > 0 && SECTIONS[i] === 'OOB') i--; v += value(i) - 2.5; }
+        else v += value(t);
+      }
+      if (v > bestV) { bestV = v; best = club; }
+    });
+    return best;
+  }
+  function simulate() {
+    var counts = [0, 0, 0, 0, 0, 0]; // <=2,3,4,5,6,7+
+    var total = 0;
+    for (var g = 0; g < 1000; g++) {
+      var s = { ball: 0, strokes: 0, done: false };
+      while (!s.done && s.strokes < 12) resolve(s, greedyClub(s.ball), 1 + Math.floor(Math.random() * 6));
+      total += s.strokes;
+      counts[Math.min(5, Math.max(0, s.strokes - 2))]++;
+    }
+    var labels = ['≤2', '3', '4 (par)', '5', '6', '7+'];
+    var max = Math.max.apply(null, counts);
+    var hist = document.getElementById('hist');
+    hist.innerHTML = counts.map(function (c, i) {
+      return '<div class="col"><span class="v">' + c + '</span><span class="b" style="height:' + (max ? Math.round(c / max * 100) : 0) + '%"></span><span class="m">' + labels[i] + '</span></div>';
+    }).join('');
+    document.getElementById('histNote').textContent = '1,000 holes, average ' + (total / 1000).toFixed(2) + ' strokes. Press again: different dice, a slightly different answer. That is why real audits fix their seeds.';
+    histWrap.hidden = false;
+    log.innerHTML = '<b>Simulated 1,000 holes</b> with the same shot rules you just used.';
+  }
+
+  document.querySelectorAll('[data-who]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.who = btn.dataset.who;
+      document.querySelectorAll('[data-who]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      if (code) code.innerHTML = CODE[state.who];
+      simBtn.hidden = state.who !== 'sim';
+      rollBtn.hidden = state.who === 'sim';
+      if (state.who !== 'sim') histWrap.hidden = true;
+      reset();
+    });
+  });
+  rollBtn.addEventListener('click', roll);
+  document.getElementById('resetBtn').addEventListener('click', reset);
+  simBtn.addEventListener('click', simulate);
+  if (code) code.innerHTML = CODE.player;
+  reset();
+
+  // ---------- Course data model explorer ----------
+  var SO = {
+    course: {
+      name: 'CourseDefinitionSO',
+      why: 'One playable course: what the course intro screen and the scorecard show.',
+      fields: [['holes', 'Ordered list of HoleDefinitionSO'], ['biome', 'CourseBiomeSO: background, tint and card frame for every hole'], ['courseIntroCommentaryLines', 'Default lines Ed and Sandy use to open the course'], ['localizedCourseName', 'Localization key, not a raw string'], ['totalPar', 'Read-only, summed from its holes']],
+      tool: '<b>Course Designer</b> draws every hole on the course as a strip of section art, side by side. Reorder, add or ping holes there.'
+    },
+    hole: {
+      name: 'HoleDefinitionSO',
+      why: 'A hole is just par plus an ordered list of course cards. The hole in the demo above is four cards: Tee, Bunker, Fairway and a six-section Green.',
+      fields: [['par', 'Default 4'], ['courseCards', 'Ordered CourseCardSO list, tee to green'], ['holeDifficulty', 'Read-only, summed from its cards; AI rivals use it to set target scores'], ['tee/greenSectionIndexOverride', 'Optional overrides; -1 means automatic']],
+      strip: ['Tee','Fairway','Bunker','|','Bunker','Rough','Fairway','|','Fairway','OOB','Fairway','|','Bunker','Green','Green','Green','Green','Bunker'],
+      tool: 'The <b>hole inspector</b> previews the whole strip with terrain labels, so you never edit a list of enums blind.'
+    },
+    card: {
+      name: 'CourseCardSO',
+      why: 'The reusable building block. April’s rebuild moved holes onto cards, so fixing or re-arting one card fixes every hole that uses it. The hole pilot in hole 5 builds new holes from shared cards for the same reason.',
+      fields: [['sections', 'Three SectionData, or six for a green'], ['artwork', 'Full card art'], ['terrainDifficultyConfig', 'Weights per terrain'], ['difficulty', 'Read-only, recomputed on edit from those weights']],
+      strip: ['Fairway','OOB','Fairway'],
+      tool: 'The <b>card inspector</b> draws the actual section sprites and recomputes difficulty as you edit.'
+    },
+    section: {
+      name: 'SectionData',
+      why: 'Not an asset of its own: a serialized struct inside a card. It is the one-section unit the rules engine moves the ball across.',
+      fields: [['terrainType', 'Tee, Fairway, Rough, Bunker, Green, OutOfBounds or Launcher'], ['variations', 'Flags: Hilly, TreeLineLeft/Right, CartPath, DryPatch, TallGrass, FastGreen, SlowGreen'], ['launcherProfile', 'Optional LauncherProfileSO'], ['specialGreen', 'Hole marks the cup'], ['sectionVisual', 'Optional SectionVisualSO']],
+      tool: 'Edited inside the card inspector. The terrain enum order also generates the club CSV header, so the spreadsheet can’t drift from the code.'
+    },
+    visual: {
+      name: 'SectionVisualSO',
+      why: 'Art is separate from rules. One visual knows how to draw a section in every situation, so the same layout becomes a desert course or a Japanese one by swapping the course’s biome. Ten biomes are connected.',
+      fields: [['defaultSprite', 'Fallback art'], ['joinLeft / joinRight / joinBoth', 'Variants so neighbouring sections blend at the edges'], ['holeDefaultSprite + hole joins', 'A separate set when the section holds the cup'], ['biomeOverrides', 'Per-biome replacements for all of the above'], ['joinGroup', 'Which terrains count as joining']],
+      tool: 'Isolated coverage fixtures render every biome’s joins and hazards, so art can be checked before it reaches a course.'
+    },
+    launcher: {
+      name: 'LauncherProfileSO',
+      why: 'A launcher moves the ball again after it lands, by an offset that depends on the die face. Four profiles exist; the hole pilot in hole 5 worked out how to combine them.',
+      fields: [['launcherName', 'Hill, Cart Path, Rock'], ['offsetsByRoll', 'Six offsets, one per die face']],
+      table: [['Hill', [-1,-1,-1,1,1,1]], ['Cart Path', [1,1,1,2,2,2]], ['Rock', [-2,-2,-1,-1,-1,-1]]],
+      tool: 'Chains are resolved inside <code>HeadlessHoleState</code>, so the player, AI and simulator all bounce identically.'
+    }
+  };
+  var TCOL = { Tee: 'var(--t-tee)', Fairway: 'var(--t-fairway)', Rough: 'var(--t-rough)', Bunker: 'var(--t-bunker)', Green: 'var(--t-green)', OOB: 'var(--t-oob)' };
+  var soDetail = document.getElementById('soDetail');
+  function showSO(key) {
+    var d = SO[key], h = '<h4>' + d.name + '</h4><p class="why">' + d.why + '</p>';
+    if (d.strip) {
+      h += '<div class="mini-strip" aria-hidden="true">' + d.strip.map(function (t) {
+        if (t === '|') return '<i class="gap"></i>';
+        return '<i style="background:' + TCOL[t] + (t === 'OOB' || t === 'Rough' ? ';color:#fff' : '') + '">' + (t === 'OOB' ? 'W' : t[0]) + '</i>';
+      }).join('') + '</div>';
+    }
+    if (d.table) {
+      h += '<table class="dtable" style="max-width:420px"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>' + d.table.map(function (r) {
+        return '<tr><th>' + r[0] + '</th>' + r[1].map(function (v) { return '<td>' + (v > 0 ? '+' + v : v) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+    }
+    h += '<dl>' + d.fields.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl>';
+    h += '<p class="tool">' + d.tool + '</p>';
+    soDetail.innerHTML = h;
+    document.querySelectorAll('[data-so]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.so === key ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-so]').forEach(function (b) { b.addEventListener('click', function () { showSO(b.dataset.so); }); });
+  if (soDetail) showSO('course');
+
+  // ---------- Commentary pressure meter (CommentaryContextBuilder + Director) ----------
+  var ev = document.getElementById('mEvent'), hole = document.getElementById('mHole'), stand = document.getElementById('mStand'), risky = document.getElementById('mRisky');
+  function updateMeter() {
+    var parts = ev.value.split(':'), pace = parts[0], evBonus = parseFloat(parts[1]);
+    var h = parseInt(hole.value, 10), total = 9;
+    document.getElementById('mHoleOut').textContent = h + ' of 9';
+    var score = ((h - 1) / (total - 1)) * 0.35;
+    if (h === total) score += 0.2;
+    score += parseFloat(stand.value);
+    score += evBonus;
+    if (ev.selectedIndex === 4) score += 0.08; // placement changed implies improved or dropped
+    if (risky.checked) score += 0.1;
+    score = Math.max(0, Math.min(1, score));
+    var tier = score >= 0.75 ? 'Clutch' : score >= 0.5 ? 'Tense' : score >= 0.25 ? 'Interested' : 'Calm';
+    var mult = { Calm: 0.8, Interested: 0.95, Tense: 1.15, Clutch: 1.35 }[tier];
+    var base = { fast: 0.2, med: 0.55, slow: 0.8 }[pace];
+    var chance = Math.min(1, base * mult);
+    document.getElementById('mScore').textContent = score.toFixed(2);
+    document.getElementById('mTier').textContent = tier;
+    document.getElementById('mChance').textContent = Math.round(chance * 100) + '%';
+    document.getElementById('mNeedle').style.left = (score * 100) + '%';
+  }
+  [ev, hole, stand, risky].forEach(function (el) { el.addEventListener('input', updateMeter); el.addEventListener('change', updateMeter); });
+  updateMeter();
+
+  // ---------- Localization hub and spokes ----------
+  var langs = [['cs','🇨🇿','Czech'],['de','🇩🇪','German'],['es','🇪🇸','Spanish'],['fr','🇫🇷','French'],['hu','🇭🇺','Hungarian'],['it','🇮🇹','Italian'],['ja','🇯🇵','Japanese'],['ko','🇰🇷','Korean'],['nl','🇳🇱','Dutch'],['pl','🇵🇱','Polish'],['pt-BR','🇧🇷','Brazilian Portuguese'],['ru','🇷🇺','Russian'],['tr','🇹🇷','Turkish'],['zh-Hans','🇨🇳','Simplified Chinese']];
+  var radial = document.getElementById('radial'), spokes = document.getElementById('spokes');
+  var R = 40, lines = '';
+  langs.forEach(function (l, i) {
+    var a = (-90 + i * 360 / langs.length) * Math.PI / 180;
+    var x = 50 + R * Math.cos(a), y = 50 + R * Math.sin(a);
+    lines += '<line x1="50" y1="50" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '"/>';
+    var n = document.createElement('div');
+    n.className = 'lnode'; n.style.left = x + '%'; n.style.top = y + '%';
+    n.setAttribute('aria-label', l[2] + ': one localizer and one reviewer');
+    n.innerHTML = '<span class="flag" aria-hidden="true">' + l[1] + '</span><span class="code">' + l[0] + '</span><span class="lr"><i class="dot l">L</i><i class="dot r">R</i></span>';
+    radial.appendChild(n);
+  });
+  spokes.innerHTML = lines;
+})();
+</script>
+
+
+</body></html>
+</body>
+</html>
