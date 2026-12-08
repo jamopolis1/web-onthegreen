@@ -2,7 +2,7 @@
 # Only changed files are sent (the action keeps a small .ftp-deploy-sync-state.json on the server).
 #
 # Needs three repository secrets (GitHub → Settings → Secrets and variables → Actions):
-#   FTP_SERVER    e.g. ftp.onthegreengame.com (or the IP hPanel shows)
+#   FTP_SERVER    srv1457.hstgr.io (the name on Hostinger's FTP certificate; ftp.onthegreengame.com and the bare IP fail)
 #   FTP_USERNAME  the FTP account's username
 #   FTP_PASSWORD  the FTP account's password
 # The FTP account's directory should be the site's public_html, so uploads land in the web root.
