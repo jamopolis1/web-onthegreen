@@ -151,7 +151,7 @@ Build order:
 - Deploy to a staging subdomain first (e.g. `new.onthegreengame.com`), then switch the main domain.
 - Afterwards: check SSL, OG previews (opengraph.xyz), Lighthouse, and Steam link UTMs.
 - **Done 2026-12-08:** the site files were uploaded by hand via hPanel File Manager (the Hostinger MCP needs a terminal Claude session). Squarespace `A @` → `82.197.83.160` (`www` stays a CNAME to the apex), Lifetime SSL active, Force HTTPS on. Preview host: `ample-hotpink-dotterel-08.hostingersite.com` (excluded from GA).
-- **How deploys work now:** the live site is the `site/` folder. On every push to `main` that touches `site/`, the GitHub Action `.github/workflows/publish-site.yml` copies `site/` to the root of the `deploy` branch, and Hostinger (hPanel → Advanced → Git, auto-deployment webhook) pulls `deploy` into `public_html`. Never edit `deploy` or `public_html` by hand.
+- **How deploys work now:** the live site is the `site/` folder. On every push to `main` that touches `site/`, the GitHub Action `.github/workflows/publish-site.yml` uploads the changed files to `public_html` over FTPS (secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`). Hostinger's Git/Deployments page offered no connect option for this headless site, so FTP replaced it. Don't edit `public_html` by hand, or the next upload may overwrite it.
 - **www → apex redirect:** lives in `site/.htaccess`. No `.htaccess` existed on Hostinger, because Force HTTPS is handled outside it.
 
 ## Timeline (launch is this month, so this is aggressive)

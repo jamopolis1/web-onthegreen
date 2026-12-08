@@ -1,7 +1,13 @@
-# Copies the contents of site/ to the root of the `deploy` branch on every push to main.
-# Hostinger pulls the `deploy` branch into public_html, so only the website files go live
-# (no docs/ or other repo files). Don't edit the `deploy` branch by hand: it is rebuilt each time.
-name: Publish site to deploy branch
+# Uploads the contents of site/ to Hostinger over FTPS on every push to main that changes site/.
+# Only changed files are sent (the action keeps a small .ftp-deploy-sync-state.json on the server).
+#
+# Needs three repository secrets (GitHub → Settings → Secrets and variables → Actions):
+#   FTP_SERVER    e.g. ftp.onthegreengame.com (or the IP hPanel shows)
+#   FTP_USERNAME  the FTP account's username
+#   FTP_PASSWORD  the FTP account's password
+# The FTP account's directory should be the site's public_html, so uploads land in the web root.
+# Until the secrets exist, the workflow runs but skips the upload.
+name: Deploy site to Hostinger
 
 on:
   push:
@@ -9,24 +15,29 @@ on:
     paths: ['site/**', '.github/workflows/publish-site.yml']
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
-  group: publish-site
+  group: deploy-site
   cancel-in-progress: false
 
 jobs:
-  publish:
+  deploy:
     runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Split site/ into the deploy branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git subtree split --prefix=site -b deploy
-          git push --force origin deploy
+      - name: Skip (FTP secrets not set yet)
+        if: env.FTP_SERVER == ''
+        run: echo "::notice::FTP_SERVER secret is not set, so nothing was uploaded."
+
+      - name: Upload site/ to public_html
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./site/
+          server-dir: ./
