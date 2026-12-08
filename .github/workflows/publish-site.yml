@@ -1,0 +1,32 @@
+# Copies the contents of site/ to the root of the `deploy` branch on every push to main.
+# Hostinger pulls the `deploy` branch into public_html, so only the website files go live
+# (no docs/ or other repo files). Don't edit the `deploy` branch by hand: it is rebuilt each time.
+name: Publish site to deploy branch
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/publish-site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Split site/ into the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git subtree split --prefix=site -b deploy
+          git push --force origin deploy

@@ -44,7 +44,7 @@ Mistakes to avoid: builder placeholders left live, CTAs that don't go to a store
 | **Home** (`/`) | Converts visitors. Most of the site lives here. |
 | **Press kit** (`/press`) | Fact sheet, description, features, logos, key art, screenshots, trailer links, contact, one zip download |
 | **News** (`/news`) | Launch announcement, patch notes, dev logs. Markdown files, easy to add. |
-| **Making of** (`/making-of`) | Behind-the-scenes deep dive: solo dev + AI agents (ported from the "Building On the Green" artifact on 2026-12-08 as `mockup/making-of.html`). See below. |
+| **Making of** (`/making-of`) | Behind-the-scenes deep dive: solo dev + AI agents (ported from the "Building On the Green" artifact on 2026-12-08 as `site/making-of.html`). See below. |
 | **FAQ** (`/faq`) | Platforms, Steam Deck, languages, price, save sync, refunds, AI disclosure |
 | **Privacy policy** (`/privacy-policy`) | Keep this URL. Steam links to it. |
 | **404** | On-brand ("Out of bounds. Take a stroke and try again.") |
@@ -150,13 +150,9 @@ Build order:
 - Before cutover: confirm the domain's DNS and SSL are on Hostinger, keep `/privacy-policy` live, and add redirects for any old Portfolio URLs.
 - Deploy to a staging subdomain first (e.g. `new.onthegreengame.com`), then switch the main domain.
 - Afterwards: check SSL, OG previews (opengraph.xyz), Lighthouse, and Steam link UTMs.
-- **Done 2026-12-08:** the mockup files were uploaded by hand via hPanel File Manager (the Hostinger MCP needs a terminal Claude session). Squarespace `A @` → `82.197.83.160` (`www` stays a CNAME to the apex), Lifetime SSL active, Force HTTPS on. Preview host: `ample-hotpink-dotterel-08.hostingersite.com` (excluded from GA).
-- **www → apex redirect:** add these lines to the top of `public_html/.htaccess` in File Manager. Edit Hostinger's file rather than replacing it, because Force HTTPS and LiteSpeed cache keep their own rules there:
-  ```
-  RewriteEngine On
-  RewriteCond %{HTTP_HOST} ^www\.onthegreengame\.com$ [NC]
-  RewriteRule ^ https://onthegreengame.com%{REQUEST_URI} [L,R=301]
-  ```
+- **Done 2026-12-08:** the site files were uploaded by hand via hPanel File Manager (the Hostinger MCP needs a terminal Claude session). Squarespace `A @` → `82.197.83.160` (`www` stays a CNAME to the apex), Lifetime SSL active, Force HTTPS on. Preview host: `ample-hotpink-dotterel-08.hostingersite.com` (excluded from GA).
+- **How deploys work now:** the live site is the `site/` folder. On every push to `main` that touches `site/`, the GitHub Action `.github/workflows/publish-site.yml` copies `site/` to the root of the `deploy` branch, and Hostinger (hPanel → Advanced → Git, auto-deployment webhook) pulls `deploy` into `public_html`. Never edit `deploy` or `public_html` by hand.
+- **www → apex redirect:** lives in `site/.htaccess`. No `.htaccess` existed on Hostinger, because Force HTTPS is handled outside it.
 
 ## Timeline (launch is this month, so this is aggressive)
 
