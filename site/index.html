@@ -19,7 +19,7 @@
 <style>
 /* VOICE occasion: a bright, cheeky game poster that still reads like a real storefront
    IDEA the clubhouse: club cards, a d6 and a scorecard are the site's UI pieces
-   PICTURE the game's own sunset green full-bleed in the hero; card and die art goes on the right once supplied
+   PICTURE the game's own sunset green full-bleed in the hero; club cards and the d6 fanned bottom right
    COLOUR fairway green ground, cream card stock, the game's own teal and leaf-green buttons, sand gold highlights; night = deep rough green
    TYPE the real logo art, Fredoka for headings, DM Sans for text
    LAYOUT laptop: title block left over the art, cards bottom right; phone: title, cards, CTAs, then a sticky buy bar */
@@ -76,6 +76,37 @@ a{color:inherit}
 .pill b{color:var(--sand)}
 .platforms{font-size:14px;color:#E3EEE5}
 
+/* hand of clubs: decorative fan of cards and the d6 in its own right-hand column, so the CTAs stay where they were.
+   The text column uses display:contents so on phones the fan can sit beside the tagline instead of above the buttons */
+.hero .wrap{grid-template-columns:minmax(0,640px) minmax(240px,1fr);grid-template-areas:"logo hand" "tag hand" "hook hand" "ctas hand" "status hand";column-gap:clamp(24px,4vw,64px);row-gap:0;align-content:end}
+.hero .copy{display:contents}
+.logo{grid-area:logo}.tag{grid-area:tag}.hook{grid-area:hook}.ctas{grid-area:ctas}.status{grid-area:status}
+.hand{grid-area:hand;align-self:center;justify-self:end;position:relative;width:min(100%,520px);aspect-ratio:460/420;pointer-events:none}
+.hand img{position:absolute;height:auto;filter:drop-shadow(0 10px 14px rgba(14,52,32,.35));transform:rotate(var(--r));transition:transform .25s ease;pointer-events:auto}
+.hand .c{width:41.3%}
+.hand .wedge{left:0;top:4.8%;--r:-10deg}
+.hand .iron{left:26.1%;top:0;--r:-2deg}
+.hand .driver{left:52.2%;top:11.9%;--r:9deg}
+.hand .die{left:19.6%;top:58%;width:32.6%;--r:6deg}
+.hand .c:hover{transform:translateY(-12px) rotate(var(--r))}
+@media(prefers-reduced-motion:no-preference){
+  .hand img{animation:deal .6s cubic-bezier(.2,.8,.3,1.2) backwards}
+  .hand .wedge{animation-delay:.15s}.hand .iron{animation-delay:.25s}.hand .driver{animation-delay:.35s}.hand .die{animation:roll .7s cubic-bezier(.2,.8,.3,1.1) .55s backwards}
+}
+@keyframes deal{from{opacity:0;transform:translate(-40%,30%) rotate(-30deg)}}
+@keyframes roll{from{opacity:0;transform:translate(-60%,20%) rotate(-200deg)}}
+/* scrolled away: the hand gathers back up in reverse order (die first); scrolling back deals it again */
+@media(prefers-reduced-motion:no-preference){
+  .hand.out img{animation:deal-out .4s cubic-bezier(.5,0,.75,0) both}
+  .hand.out .die{animation-name:roll-out;animation-delay:0s}
+  .hand.out .driver{animation-delay:.06s}.hand.out .iron{animation-delay:.12s}.hand.out .wedge{animation-delay:.18s}
+}
+@keyframes deal-out{to{opacity:0;transform:translate(-40%,30%) rotate(-30deg)}}
+@keyframes roll-out{to{opacity:0;transform:translate(-60%,20%) rotate(-200deg)}}
+@media(max-width:760px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(110px,36%);grid-template-areas:"logo logo" "tag hand" "hook hand" "ctas ctas" "status status";column-gap:12px}
+  .hand{align-self:start;margin-top:18px}
+}
 @media(max-width:900px){.hero .wrap{min-height:0;padding-block:56px 48px}.hero::before{background:linear-gradient(180deg,rgba(14,52,32,.7),rgba(14,52,32,.35) 60%,rgba(14,52,32,.6))}}
 
 /* steam widget */
@@ -179,7 +210,7 @@ footer a:hover{text-decoration:underline}
 
 <header class="hero" id="top">
   <div class="wrap">
-    <div>
+    <div class="copy">
       <h1 class="logo"><img src="img/logo.png" alt="On the Green: Endless Golf" width="1280" height="389"></h1>
       <p class="tag">The golf roguelike.</p>
       <p class="hook">Your bag is the deck. Every swing rolls a die. Stack your clubs, work the course, and bury your rivals in the sand.</p>
@@ -191,6 +222,12 @@ footer a:hover{text-decoration:underline}
         <a class="skip" href="making-of.html" data-track="making_of_click">See how it was made</a>
       </div>
       <div class="status" id="status"></div>
+    </div>
+    <div class="hand" aria-hidden="true">
+      <img class="c wedge" src="img/hero/card-wedge.png" alt="" width="500" height="694">
+      <img class="c iron" src="img/hero/card-iron.png" alt="" width="500" height="694">
+      <img class="c driver" src="img/hero/card-driver.png" alt="" width="500" height="694">
+      <img class="die" src="img/hero/die-6.png" alt="" width="492" height="492">
     </div>
   </div>
 </header>
@@ -347,6 +384,15 @@ function setState(k){
   clearInterval(cdTimer); if(k==='dated'){ tick(); cdTimer = setInterval(tick, 30000); }
 }
 setState(LAUNCH_STATE);
+
+// hero cards: gather them up as soon as the top of the hand scrolls into the top 15% of the screen
+// (early enough to see it happen), deal them again on the way back. The bottom margin is stretched
+// so a short window that cuts off the bottom of the hand doesn't count as scrolled away
+const hand = document.querySelector('.hand');
+if (hand && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  new IntersectionObserver(([e]) => hand.classList.toggle('out', e.intersectionRatio < 0.98),
+    {rootMargin: '-15% 0px 100% 0px', threshold: [0.98]}).observe(hand);
+}
 
 }
 </script>
