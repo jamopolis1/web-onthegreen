@@ -1,0 +1,4 @@
+# Send www.onthegreengame.com to the main address (Force HTTPS is handled by Hostinger)
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.onthegreengame\.com$ [NC]
+RewriteRule ^ https://onthegreengame.com%{REQUEST_URI} [L,R=301]
