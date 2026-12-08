@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>On the Green Mockup</title>
+<title>On the Green: Endless Golf | The golf roguelike</title>
 <meta name="description" content="On the Green: Endless Golf, the golf roguelike. Your bag is the deck. Every swing rolls a die.">
+<link rel="canonical" href="https://onthegreengame.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="On the Green: Endless Golf">
+<meta property="og:title" content="On the Green: Endless Golf">
+<meta property="og:description" content="The golf roguelike. Your bag is the deck. Every swing rolls a die. Wishlist on Steam and play the free demo.">
+<meta property="og:url" content="https://onthegreengame.com/">
+<meta property="og:image" content="https://onthegreengame.com/img/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
@@ -151,15 +159,10 @@ footer a{color:#D9E8DC;text-decoration:none}
 footer a:hover{text-decoration:underline}
 @media(max-width:760px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap>div:first-child{grid-column:1/-1}}
 
-/* mobile buy bar + mockup switcher */
+/* mobile buy bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:10px;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--deep) 96%,transparent)}
 .bar .btn{flex:1;min-height:48px;font-size:16px;padding:0 12px}
 @media(max-width:760px){.bar{display:flex}}
-.mock{position:fixed;right:16px;bottom:16px;z-index:40;background:#FFFDF6;color:#163222;border:2px solid #163222;border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:13px;box-shadow:0 6px 0 rgba(22,50,34,.3);max-width:calc(100% - 32px)}
-.mock summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
-.mock b{font-size:13px}
-.mock select{font:15px 'DM Sans',sans-serif;min-height:40px;border-radius:8px;border:1.5px solid #163222;background:#fff;color:#163222;padding:0 8px}
-@media(max-width:760px){.mock{bottom:84px;right:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.play{transition:none}}
 </style>
 <script src="analytics.js" defer></script>
@@ -286,9 +289,9 @@ footer a:hover{text-decoration:underline}
 <footer>
   <div class="wrap">
     <div><a class="mark" href="#top"><img src="img/logo.png" alt="On the Green: Endless Golf home" width="1280" height="389"></a><p style="margin-top:10px">Endless Golf. Windows and macOS on Steam. © 2026 Jamopolis.</p></div>
-    <div><h4>Game</h4><ul><li><a href="https://store.steampowered.com/app/4750590/">Steam page</a></li><li><a href="making-of.html">Making of</a></li><li><a href="#press">Press kit</a></li><li><a href="#how">FAQ</a></li></ul></div>
+    <div><h4>Game</h4><ul><li><a href="https://store.steampowered.com/app/4750590/">Steam page</a></li><li><a href="making-of.html">Making of</a></li></ul></div>
     <div><h4>Follow</h4><ul><li><a href="https://www.youtube.com/@jamopolisgames">YouTube</a></li><li><a href="https://www.tiktok.com/@onthegreengame">TikTok</a></li><li><a href="https://www.instagram.com/jamopolisgames/">Instagram</a></li></ul></div>
-    <div><h4>Legal</h4><ul><li><a href="privacy-policy/index.html">Privacy policy</a></li><li><a href="#press">Contact</a></li><li><a href="#" data-consent-open>Cookie settings</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="privacy-policy/index.html">Privacy policy</a></li><li><a href="#" data-consent-open>Cookie settings</a></li></ul></div>
   </div>
 </footer>
 
@@ -297,18 +300,11 @@ footer a:hover{text-decoration:underline}
   <a class="btn ghost" data-cta="secondary" href="https://store.steampowered.com/app/5322380/?utm_source=website&utm_medium=bar">Free demo</a>
 </div>
 
-<details class="mock" open>
-  <summary><b>Mockup controls</b></summary>
-  <label for="state">Launch state</label>
-  <select id="state">
-    <option value="pre">Before Steam approval</option>
-    <option value="dated">Date confirmed, countdown</option>
-    <option value="live">Out now</option>
-  </select>
-</details>
 
 <script>
 {
+/* LAUNCH STATE: 'pre' (before Steam approval), 'dated' (date confirmed, shows a countdown) or 'live' (out now). Change by hand. */
+const LAUNCH_STATE = 'pre';
 const CONFIG = {
   launchUTC: '2026-12-11T18:00:00Z', // 10:00 am Pacific
   demo: 'https://store.steampowered.com/app/5322380/',
@@ -350,10 +346,7 @@ function setState(k){
   document.getElementById('finalLine').textContent = st.final;
   clearInterval(cdTimer); if(k==='dated'){ tick(); cdTimer = setInterval(tick, 30000); }
 }
-const sel = document.getElementById('state');
-sel.addEventListener('change', ()=>setState(sel.value));
-setState('pre');
-if (matchMedia('(max-width:760px)').matches) document.querySelector('.mock').open = false;
+setState(LAUNCH_STATE);
 
 }
 </script>
