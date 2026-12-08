@@ -31,7 +31,7 @@
   gtag('config', GA_ID, debug ? { debug_mode: true } : {});
 
   const host = location.hostname;
-  const isPreview = location.protocol === 'file:' || host === '' || host === 'localhost' || host === '127.0.0.1' || host.endsWith('claude.ai') || host.endsWith('claudeusercontent.com');
+  const isPreview = location.protocol === 'file:' || host === '' || host === 'localhost' || host === '127.0.0.1' || host.endsWith('claude.ai') || host.endsWith('claudeusercontent.com') || host.endsWith('hostingersite.com');
   const hasId = /^G-[A-Z0-9]{6,}$/.test(GA_ID) && !GA_ID.includes('XXXX');
   if (hasId && !isPreview) {
     const s = document.createElement('script');

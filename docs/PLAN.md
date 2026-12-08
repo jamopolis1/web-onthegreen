@@ -150,6 +150,13 @@ Build order:
 - Before cutover: confirm the domain's DNS and SSL are on Hostinger, keep `/privacy-policy` live, and add redirects for any old Portfolio URLs.
 - Deploy to a staging subdomain first (e.g. `new.onthegreengame.com`), then switch the main domain.
 - Afterwards: check SSL, OG previews (opengraph.xyz), Lighthouse, and Steam link UTMs.
+- **Done 2026-12-08:** the mockup files were uploaded by hand via hPanel File Manager (the Hostinger MCP needs a terminal Claude session). Squarespace `A @` → `82.197.83.160` (`www` stays a CNAME to the apex), Lifetime SSL active, Force HTTPS on. Preview host: `ample-hotpink-dotterel-08.hostingersite.com` (excluded from GA).
+- **www → apex redirect:** add these lines to the top of `public_html/.htaccess` in File Manager. Edit Hostinger's file rather than replacing it, because Force HTTPS and LiteSpeed cache keep their own rules there:
+  ```
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.onthegreengame\.com$ [NC]
+  RewriteRule ^ https://onthegreengame.com%{REQUEST_URI} [L,R=301]
+  ```
 
 ## Timeline (launch is this month, so this is aggressive)
 
