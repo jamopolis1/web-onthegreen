@@ -1,5 +1,6 @@
 # Uploads the contents of site/ to Hostinger over FTPS on every push to main that changes site/.
-# Only changed files are sent (the action keeps a small .ftp-deploy-sync-state.json on the server).
+# Uses lftp's mirror, which sends only new or changed files and keeps certificate checks on.
+# (Hostinger's FTP server needs TLS session reuse on file transfers, which lftp supports.)
 #
 # Needs three repository secrets (GitHub → Settings → Secrets and variables → Actions):
 #   FTP_SERVER    srv1457.hstgr.io (the name on Hostinger's FTP certificate; ftp.onthegreengame.com and the bare IP fail)
@@ -54,13 +55,21 @@ jobs:
           fi
           echo "server=$h" >> "$GITHUB_OUTPUT"
 
+      - name: Install lftp
+        if: env.FTP_SERVER != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
       - name: Upload site/ to public_html
         if: env.FTP_SERVER != ''
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ steps.host.outputs.server }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./site/
-          server-dir: ./
+        env:
+          HOST: ${{ steps.host.outputs.server }}
+          LFTP_USER: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -c "
+            set cmd:fail-exit yes
+            set net:timeout 30; set net:max-retries 3; set net:reconnect-interval-base 5
+            set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes
+            open --user \"$LFTP_USER\" --env-password ftp://$HOST
+            mirror --reverse --only-newer --no-perms --parallel=4 --verbose=1 site/ ./
+          "
