@@ -304,14 +304,14 @@ footer a:hover{text-decoration:underline}
 <script>
 {
 /* LAUNCH STATE: 'pre' (before Steam approval), 'dated' (date confirmed, shows a countdown) or 'live' (out now). Change by hand. */
-const LAUNCH_STATE = 'pre';
+const LAUNCH_STATE = 'dated';
 const CONFIG = {
   launchUTC: '2026-12-11T18:00:00Z', // 10:00 am Pacific
   demo: 'https://store.steampowered.com/app/5322380/',
   game: 'https://store.steampowered.com/app/4750590/'
 };
 const launch = new Date(CONFIG.launchUTC);
-const when = launch.toLocaleString(undefined, {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+const when = launch.toLocaleString(undefined, {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZoneName:'short'});
 
 /* Every button goes to Steam. Labels per launch state: [primary, secondary], nav, sticky bar */
 const STATES = {
