@@ -53,6 +53,7 @@
       const css = document.createElement('style');
       css.textContent = `
 .consent{position:fixed;left:16px;bottom:16px;z-index:50;max-width:420px;background:#FFFDF6;color:#163222;border:2px solid #163222;border-radius:16px;padding:16px 18px;box-shadow:0 6px 0 rgba(22,50,34,.3);font:15px/1.45 'DM Sans',system-ui,sans-serif;display:grid;gap:12px}
+.consent[hidden]{display:none}
 .consent p{margin:0}
 .consent a{color:#00788A;font-weight:600}
 .consent .row{display:flex;gap:10px;flex-wrap:wrap}
